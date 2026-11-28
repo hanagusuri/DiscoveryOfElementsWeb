@@ -38,7 +38,9 @@
     if (src && typeof src === "object") { Object.keys(src).forEach((k) => { t[k] = typeof t[k] === "object" && t[k] ? deep(t[k], src[k]) : deep(null, src[k]); }); return t; }
     return t;
   };
-  [["MYTHS", I.myths], ["REPLAYS", I.replays]].forEach(([k, tr]) => { if (D[k] && tr) D[k].forEach((m) => { if (tr[m.id]) deep(m, tr[m.id]); }); });
+  [["MYTHS", I.myths], ["REPLAYS", I.replays], ["EPISODES", I.episodes]].forEach(([k, tr]) => { if (D[k] && tr) D[k].forEach((m) => { if (tr[m.id]) deep(m, tr[m.id]); }); });
+  // 歴史の人物(PEOPLE): key(由来の名前との照合に使う日本語)は、そのまま。表示する項目だけを、key ごとに訳す
+  if (D.PEOPLE && I.people) D.PEOPLE.forEach((m) => { if (I.people[m.key]) deep(m, I.people[m.key]); });
 
   // 技術
   const TC = I.techs || {};
