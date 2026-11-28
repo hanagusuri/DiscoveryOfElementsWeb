@@ -118,7 +118,7 @@
     rep.prem = Math.round(base * D.INSURANCE[s.insure].rate * (1 - Math.min(0.9, fx("premium") + mfx("premium"))));
     rep.stk = D.STOCK[s.stock].up;
     rep.roy = 0; Object.keys(s.patents).forEach((id) => { const r_ = D.ECON.royalty(id, c); rep.roy += r_; rep.lines.push({ id, note: $t("特許のライセンス収入"), profit: r_ }); });
-    rep.rev += rep.roy; rep.pt += lab().ptm + (s.proj || 0) * ((D.PROJECTS || {}).ptmEach || 0);
+    rep.rev += rep.roy; rep.pt += lab().ptm + (s.proj || 0) * ((D.PROJECTS || {}).ptmEach || 0) + fundPt();
     const pre = rep.rev - rep.cost - rep.up - rep.sal - rep.ovh - rep.dis - rep.prem - rep.stk;
     rep.tax = D.ECON.tax ? D.ECON.tax(pre) : 0; // 法人税(累進)
     const net = pre - rep.tax;
@@ -220,8 +220,30 @@
     let h = $t(`<h3 class="sec">🌍 大型プロジェクト</h3><p class="lead">使い道が尽きても、挑める、世界規模の事業です。順番に1つずつ挑み、費用は、1つ成し遂げるごとに、{0}倍になります。報いは、知識(その場で、そして、毎月 +{1})で、月収は増えません。</p>`, [P.growth, P.ptmEach]);
     if (k) h += `<p class="lead">${$t("成し遂げた事業")}: ${Array.from({ length: Math.min(k, 12) }, (_, i) => projInfo(i).emoji).join("")}${k > 12 ? " …" : ""} (${k})</p>`;
     if (easy()) return h + $t(`<p class="lead"><small class="warn">イージーでは、資金が無尽蔵なので、挑めません(ノーマルのみ)。</small></p>`);
-    if (!projOpen()) return h + $t(`<p class="lead"><small class="warn">第{0}期で、研究所を第{1}段階まで拡張すると、挑めます。</small></p>`, [P.minEra, P.minLab]);
+    if (!projOpen()) return h + $t(`<p class="lead"><small class="warn">第{0}期で、研究所を第{1}段階まで拡張すると、挑めます。</small></p>`, [P.minEra, P.minLab]) + $t(`<p class="lead"><small>最初の事業: {0} {1}(費用 {2}G)</small></p>`, [I.emoji, I.name, fmt(c)]);
     return h + $t(`<div class="cx"><div class="e">{0}</div><div><h4>{1} <small>{2}</small></h4><p>{3}</p><p>費用 <b>{4}G</b> ／ 報い: 知識 +{5}、毎月の知識 +{6}</p><button class="{7}" data-ind="proj">{8}</button></div></div>`, [I.emoji, I.name, $t("第{0}の事業", [k + 1]), I.desc, fmt(c), projGain(k), P.ptmEach, canPay(c) ? "primary" : "", $t("挑む")]);
+  }
+  // ---- 科学基金(使い道の、もう一つの列) ----
+  const fundN = () => st().fund || 0;
+  const fundPt = () => { const F = D.FUND; return F && fundN() >= F.base ? Math.floor(Math.log2(fundN() / F.base)) : 0; };
+  const fundTitle = () => { const T = D.FUND.titles; let t = T[0]; T.forEach((x) => { if (fundN() >= x[0]) t = x; }); return t; };
+  const fundOpen = () => (S().maxEra || 1) >= D.FUND.minEra && st().lab >= D.FUND.minLab;
+  function fundGive(amt) {
+    const s = st(); if (easy() || !fundOpen()) return;
+    amt = Math.round(amt); if (amt <= 0 || !canPay(amt)) { E.toast($t("資金が足りない")); return; }
+    const before = fundPt(); pay(amt); s.fund = fundN() + amt;
+    if (window.JOURNAL) JOURNAL.add(S(), { t: "industry", text: $t("科学基金に寄付した: ") + fmt(amt) + "G" });
+    E.say($t(`🏦 科学基金に {0}G を寄付した(元本 {1}G、毎月の知識 +{2})`, [fmt(amt), fmt(s.fund), fundPt()])); if (fundPt() > before) E.toast("🏦 " + $t("毎月の知識 +") + fundPt()); E.save(); E.render();
+  }
+  function fundCard() {
+    const F = D.FUND, n = fundN();
+    let h = $t(`<h3 class="sec">🏦 科学基金</h3><p class="lead">好きな額を、寄付できます(取り戻せません)。元本が2倍になるごとに、毎月の知識が+1。段階式のプロジェクトと違い、いくらでも、入れられます。月収は増えません。</p>`);
+    if (easy()) return h + $t(`<p class="lead"><small class="warn">イージーでは、資金が無尽蔵なので、寄付できません(ノーマルのみ)。</small></p>`);
+    if (!fundOpen()) return h + $t(`<p class="lead"><small class="warn">第{0}期で、研究所を第{1}段階まで拡張すると、寄付できます。</small></p>`, [F.minEra, F.minLab]);
+    const t = fundTitle(), nx = F.titles.find((x) => x[0] > n), ptm = fundPt(), nextPt = F.base * Math.pow(2, ptm + 1);
+    h += $t(`<div class="cx"><div class="e">🏦</div><div><h4>{0} <small>元本 {1}G</small></h4><p>毎月の知識 +{2}(次の +1 は、元本が {3}G になったとき){4}</p>`, [$t(t[1]), fmt(n), ptm, fmt(nextPt), nx ? $t(` ／ 次の称号「{0}」: 元本 {1}G`, [$t(nx[1]), fmt(nx[0])]) : ""]);
+    h += `<div class="ind-row">` + F.steps.map((a) => `<button class="${canPay(a) ? "primary" : ""}" data-ind="fund" data-amt="${a}">+${fmt(a)}G</button>`).join("") + `<button data-ind="fund" data-amt="${Math.floor(st().gold / 2)}">${$t("資金の半分")}</button></div></div></div>`;
+    return h;
   }
   // 税と管理費のしくみの説明(概要の画面)
   function taxCard() {
@@ -299,7 +321,7 @@
       const c = D.ECON.patentCost(id, ctx()), full = Object.keys(s.patents).length >= patentLimit();
       return $t(`<div class="cx"><div class="e">{0}</div><div><h4>{1} <small>{2}</small></h4><p>ライセンス収入 見込 月 {3}G</p>{4}</div></div>`, [items[id].emoji, nm(id), D.SECTORS[D.marketOf(id).sec].name, fmt(D.ECON.royalty(id, Object.assign(ctx(), { patent: () => true }))), full ? $t('<small class="warn">特許の枠がいっぱい(研究所を拡張)</small>') : $t(`<button class="{0}" data-ind="patent" data-rid="{1}">特許を取得 ({2})</button>`, [canPay(c) ? "primary" : "", id, easy() ? $t("無料") : fmt(c) + "G"])]);
     }).join("");
-    return h + projects();
+    return h + projects() + fundCard();
   }
   // ---- 研究員(専門分野)と、備え ----
   function memberHire(id) {
@@ -376,6 +398,7 @@
     else if (a === "itech") itechBuy(t.dataset.rid);
     else if (a === "patent") patentBuy(t.dataset.rid);
     else if (a === "proj") projBuy();
+    else if (a === "fund") fundGive(+t.dataset.amt);
     else if (a === "improve") improve(t.dataset.rid);
     else if (a === "mhire") memberHire(t.dataset.rid);
     else if (a === "mfire") memberFire(t.dataset.rid);

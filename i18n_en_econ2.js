@@ -36,3 +36,17 @@ I18N.add({
   "太陽系外への探査機": "Probes beyond the solar system", "星々の世界へ、最初の使者を送る。": "Send the first messenger to the world of the stars.",
   "第{0}次 国際科学プロジェクト": "International science project No. {0}", "各国と共同で、新しい基礎科学の課題に挑む。": "Take on a new challenge of basic science jointly with nations.",
 });
+// ---- 科学基金と、プロジェクトの予告 ----
+I18N.add({
+  "<h3 class=\"sec\">🏦 科学基金</h3><p class=\"lead\">好きな額を、寄付できます(取り戻せません)。元本が2倍になるごとに、毎月の知識が+1。段階式のプロジェクトと違い、いくらでも、入れられます。月収は増えません。</p>": "<h3 class=\"sec\">🏦 Science fund</h3><p class=\"lead\">You can donate any amount you like (it cannot be taken back). Each time the principal doubles, your monthly Knowledge rises by +1. Unlike the stepwise projects, you can put in as much as you like. Income does not increase.</p>",
+  "<p class=\"lead\"><small class=\"warn\">イージーでは、資金が無尽蔵なので、寄付できません(ノーマルのみ)。</small></p>": "<p class=\"lead\"><small class=\"warn\">In Easy mode funds are unlimited, so you cannot donate (Normal only).</small></p>",
+  "<p class=\"lead\"><small class=\"warn\">第{0}期で、研究所を第{1}段階まで拡張すると、寄付できます。</small></p>": "<p class=\"lead\"><small class=\"warn\">Expand the laboratory to level {1} in Era {0} to donate.</small></p>",
+  "<div class=\"cx\"><div class=\"e\">🏦</div><div><h4>{0} <small>元本 {1}G</small></h4><p>毎月の知識 +{2}(次の +1 は、元本が {3}G になったとき){4}</p>": "<div class=\"cx\"><div class=\"e\">🏦</div><div><h4>{0} <small>Principal {1}G</small></h4><p>Monthly Knowledge +{2} (the next +1 comes when the principal reaches {3}G){4}</p>",
+  " ／ 次の称号「{0}」: 元本 {1}G": " / Next title “{0}”: principal {1}G",
+  "資金の半分": "Half of funds",
+  "科学基金に寄付した: ": "Donated to the science fund: ",
+  "🏦 科学基金に {0}G を寄付した(元本 {1}G、毎月の知識 +{2})": "🏦 Donated {0}G to the science fund (principal {1}G, monthly Knowledge +{2})",
+  "毎月の知識 +": "Monthly Knowledge +",
+  "無名の寄付者": "Anonymous donor", "地域の篤志家": "Local benefactor", "科学の後援者": "Patron of science", "世界的な財団": "World-class foundation", "文明の支柱": "Pillar of civilization", "歴史に名を残す篤志家": "Benefactor remembered in history",
+  "<p class=\"lead\"><small>最初の事業: {0} {1}(費用 {2}G)</small></p>": "<p class=\"lead\"><small>First project: {0} {1} (cost {2}G)</small></p>",
+});
