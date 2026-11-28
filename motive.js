@@ -59,6 +59,61 @@
   E.DATA.MOTIVES = MOTIVES;
   const byId = {}; MOTIVES.forEach((m) => (byId[m.id] = m));
 
+
+  // ---- 類推の自動生成 ----
+  // 「同じ型の反応」(材料が1つだけ違い、結果の種類が同じ)を、レシピから見つける。
+  // 片方を成功させていて、もう片方の材料が、すべて手元にあるとき、「同じやり方は通じないか?」と問う。
+  // 答え(結果の名前)は出さない。出すのは、成功した結果と、新しく試す材料だけ。
+  // 型を足すには、FAMILIES に1件: common=共通の材料, ok(出力の判定), who/text(英語は i18n_en_motive.js)
+  const isEl = (o) => items[o] && items[o].type === "element";
+  const FAMILIES = [
+    { id: "smelt", common: ["charcoal", "fire"], ok: (r) => r.out.length === 1 && isEl(r.out[0]) && r.out[0] !== "phosphorus", who: "製錬の職人たち",
+      text: "「{0}」は、炭の火で、鉱物から取り出せた。「{1}」にも、同じやり方は通じないだろうか?" },
+    { id: "electro", common: ["electricity", "fire"], ok: (r) => r.out.length === 1 && isEl(r.out[0]), who: "電気分解の研究者たち",
+      text: "融かした物に電気を流して、「{0}」を取り出せた。「{1}」にも、同じやり方は通じないだろうか?" },
+    { id: "roast", common: ["air", "fire"], ok: (r) => r.out.some((o) => /oxide|^hgo$|^so2$|red_lead/.test(o)), who: "焙焼の職人たち",
+      text: "空気の中で熱すると、「{0}」ができた。「{1}」も、同じように熱したらどうなるだろう?" },
+    { id: "h2red", common: ["fire", "hydrogen"], ok: (r) => r.out.length === 1 && isEl(r.out[0]), who: "還元の研究者たち",
+      text: "水素の中で熱して、「{0}」を取り出せた。「{1}」にも、同じやり方は通じないだろうか?" },
+    { id: "acid_s", common: ["sulfuric"], ok: (r) => r.out.length === 1 && /_sulfate$|^alum$|^gypsum$/.test(r.out[0]), who: "酸と塩の研究者たち",
+      text: "酸に出会わせて、「{0}」ができた。「{1}」も、同じ酸に出会ったらどうなるだろう?" },
+    { id: "acid_h", common: ["hcl"], ok: (r) => r.out.length === 1 && /_chloride$/.test(r.out[0]), who: "酸と塩の研究者たち",
+      text: "酸に出会わせて、「{0}」ができた。「{1}」も、同じ酸に出会ったらどうなるだろう?" },
+  ];
+  // [{ to: 試す反応, from: 成功済みの反応(の候補), fam, x: 新しく試す材料 }]
+  const PAIRS = (() => {
+    const out = [], rs = E.recipes.filter((r) => !r.miss);
+    FAMILIES.forEach((f) => {
+      const cand = rs.filter((r) => f.ok(r) && r.inp.length === f.common.length + 1 && f.common.every((c) => r.inp.includes(c)));
+      cand.forEach((to) => {
+        const x = to.inp.filter((i) => !f.common.includes(i));
+        if (x.length !== 1) return;
+        const from = cand.filter((r) => r !== to && r.inp.filter((i) => !f.common.includes(i)).length === 1);
+        if (from.length) out.push({ to, from, fam: f, x: x[0] });
+      });
+    });
+    return out;
+  })();
+  const curated = new Set(MOTIVES.map((m) => m.id));
+
+  function analogies() {
+    const era = E.currentEra(), have = S().have, L = [];
+    PAIRS.forEach((p) => {
+      const o = p.to.out[0];
+      if (p.to.out.every(has) || curated.has(o)) return;
+      if ((items[o].era || 1) > era) return;
+      if (!p.to.inp.every(has) || E.recipeBlocks(p.to).length) return;
+      const src = p.from.filter((r) => r.out.every(has) && r.inp.every(has));
+      if (!src.length) return;
+      // 見せる「成功例」は、いちばん新しく手に入れたもの
+      src.sort((a, b) => have.indexOf(b.out[0]) - have.indexOf(a.out[0]));
+      L.push({ id: o, kind: "analogy", auto: true, who: p.fam.who, motive: p.fam.text, args: [items[src[0].out[0]].name, items[p.x].name], x: p.x });
+    });
+    // 新しく手に入れた材料を、先に
+    L.sort((a, b) => have.indexOf(b.x) - have.indexOf(a.x));
+    return L;
+  }
+
   // 発見したものの「背景」を、一度だけログに出す。既存のセーブは、いま持っているものを、黙って読み済みにする
   function sync() {
     const s = S();
@@ -82,12 +137,12 @@
 
   function html() {
     sync();
-    const s = S(), act = active().slice(0, 4);
+    const s = S(), cur = active().slice(0, 3), ana = analogies().slice(0, 3), act = cur.concat(ana);
     let h = "";
     if (act.length) {
       h += `<h4 class="sec">${$t("🧭 研究ノート(歴史の問い)")}</h4>` + act.map((m) => {
         const goal = s.goal === m.id;
-        return `<div class="gl-row"><div class="e">🧭</div><div><p><b>${$t(m.who)}</b>: “${esc($t(m.motive))}”</p><p class="how">${$t(KIND[m.kind])}${m.legend ? " ・ " + $t("伝承") : ""}</p></div><button class="${goal ? "on" : ""}" data-goal="${m.id}">${goal ? $t("目標中") : $t("目標にする")}</button></div>`;
+        return `<div class="gl-row"><div class="e">🧭</div><div><p><b>${$t(m.who)}</b>: “${esc(m.args ? $t(m.motive, m.args) : $t(m.motive))}”</p><p class="how">${$t(KIND[m.kind])}${m.legend ? " ・ " + $t("伝承") : ""}</p></div><button class="${goal ? "on" : ""}" data-goal="${m.id}">${goal ? $t("目標中") : $t("目標にする")}</button></div>`;
       }).join("");
     }
     const done = (s.mot || []).filter((id) => byId[id] && has(id)).slice(-3).reverse();
@@ -100,5 +155,5 @@
     return { html: h, count: act.length };
   }
 
-  window.MOTIVE = { html, active, MOTIVES };
+  window.MOTIVE = { html, active, analogies, MOTIVES, FAMILIES, PAIRS };
 })();

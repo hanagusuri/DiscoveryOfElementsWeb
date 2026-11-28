@@ -45,6 +45,17 @@ I18N.add({
   "緑の結晶(緑礬)は、熱すると、不思議な酸の油を出すという。どんな金属も溶かす『溶媒』を、石から得られないか?": "The green crystal (vitriol) is said to give off a strange oil of acid when heated. Could we get from stone a “solvent” that dissolves any metal?",
   "賢者の石は、金色の液体の中に隠れているのではないか? 大量の尿を、煮詰めてみよう。": "Might the philosopher's stone be hidden in a golden liquid? Let us boil down a great deal of urine.",
   "白い石を窯で焼くと、軽くなり、水をかけると熱を出す粉に変わるという。焼いて、何が逃げたのだろう?": "A white stone fired in a kiln grows lighter and becomes a powder that gives off heat when wetted. What escaped in the fire?",
+  // ---- 類推(自動生成) ----
+  "製錬の職人たち": "Smelting craftsmen",
+  "電気分解の研究者たち": "Electrolysis researchers",
+  "焙焼の職人たち": "Roasting craftsmen",
+  "還元の研究者たち": "Reduction researchers",
+  "酸と塩の研究者たち": "Researchers of acids and salts",
+  "「{0}」は、炭の火で、鉱物から取り出せた。「{1}」にも、同じやり方は通じないだろうか?": "“{0}” was extracted from a mineral in a charcoal fire. Might the same method work on “{1}”?",
+  "融かした物に電気を流して、「{0}」を取り出せた。「{1}」にも、同じやり方は通じないだろうか?": "Passing electricity through a melt gave us “{0}”. Might the same method work on “{1}”?",
+  "空気の中で熱すると、「{0}」ができた。「{1}」も、同じように熱したらどうなるだろう?": "Heating in air produced “{0}”. What would happen if “{1}” were heated the same way?",
+  "水素の中で熱して、「{0}」を取り出せた。「{1}」にも、同じやり方は通じないだろうか?": "Heating in hydrogen gave us “{0}”. Might the same method work on “{1}”?",
+  "酸に出会わせて、「{0}」ができた。「{1}」も、同じ酸に出会ったらどうなるだろう?": "Meeting an acid produced “{0}”. What would happen if “{1}” met the same acid?",
   // ---- 背景 ----
   "水は消えたのではなかった。白く立ち上る湯気は、冷たいものに触れると、また水の粒に戻る。『物は消えずに、姿を変える』という見方の、いちばん身近な出発点になった。": "The water had not vanished. White steam turns back into droplets when it touches something cold. It became the most familiar starting point for the idea that matter does not disappear but changes form.",
   "蒸気は冷やすと水に戻る。この『戻る』という性質が、のちの蒸留の原理になる。": "Steam returns to water when cooled. This “return” is the principle of later distillation.",

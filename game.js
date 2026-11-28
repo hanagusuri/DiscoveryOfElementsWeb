@@ -1207,7 +1207,7 @@
     }, 60);
   }
   function setGoal(id) { S.goal = id || null; save(); render(); }
-  window.EOD = { go, S: () => S, recipes, recipeByKey, currentEra, goalPlan, setGoal, TYPE_LABEL, kindOfOut, has, items, order, ptOf, grantConcept, save, render, toast, say, DATA, MolViz, showCard };
+  window.EOD = { go, S: () => S, recipes, recipeBlocks, recipeByKey, currentEra, goalPlan, setGoal, TYPE_LABEL, kindOfOut, has, items, order, ptOf, grantConcept, save, render, toast, say, DATA, MolViz, showCard };
   if (window.EODX) EODX.init(window.EOD);
   render();
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
