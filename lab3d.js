@@ -105,7 +105,7 @@
   function bondInfo(e1, e2, o, ov) {
     if (ov) return { name: ov.name, e: ov.e };
     const k1 = e1 + SYM[o] + e2, k2 = e2 + SYM[o] + e1, k = BD[k1] ? k1 : BD[k2] ? k2 : null;
-    if (!k) { console.warn("結合エネルギーのデータがありません: " + k1); return { name: k1, e: 0 }; }
+    if (!k) { console.warn($t("結合エネルギーのデータがありません: ") + k1); return { name: k1, e: 0 }; }
     return { name: k.replace("-", "–").replace("#", "≡"), e: BD[k][1] };
   }
   const fmt = (v) => (v < 0 ? "−" : v > 0 ? "+" : "") + Math.abs(Math.round(v));
@@ -146,18 +146,18 @@
     C2H6: { name: "C₂H₆", atoms: [["C", [-0.77, 0, 0]], ["C", [0.77, 0, 0]]].concat([0, 1, 2].map((k) => ["H", [-1.133, 1.027 * Math.cos(k * TAU / 3), 1.027 * Math.sin(k * TAU / 3)]]), [0, 1, 2].map((k) => ["H", [1.133, 1.027 * Math.cos(k * TAU / 3 + Math.PI / 3), 1.027 * Math.sin(k * TAU / 3 + Math.PI / 3)]])), bonds: [[0, 1, 1], [0, 2, 1], [0, 3, 1], [0, 4, 1], [1, 5, 1], [1, 6, 1], [1, 7, 1]] },
     SO2: { name: "SO₂", atoms: [["S", [0, 0.24, 0]], ["O", [1.233, -0.48, 0]], ["O", [-1.233, -0.48, 0]]], bonds: [[0, 1, 2, { e: 538, name: "S=O" }], [0, 2, 2, { e: 538, name: "S=O" }]] },
     // ---- 固体・イオン結晶(static: 動き回らない。solid: 単原子の固体。結晶から切り離す/結晶になるエネルギーを持つ)----
-    C_s: { name: "C", static: true, atoms: [["C", [0, 0, 0]]], bonds: [], solid: { e: 717, label: "C(黒鉛)", stubs: 3, ty: "net" } },
-    S_s: { name: "S", static: true, atoms: [["S", [0, 0, 0]]], bonds: [], solid: { e: 279, label: "S(結晶)", stubs: 2, ty: "net" } },
-    Cu_s: { name: "Cu", static: true, atoms: [["Cu", [0, 0, 0]]], bonds: [], solid: { e: 337, label: "Cu(金属)", stubs: 4, ty: "met" } },
-    Fe_s: { name: "Fe", static: true, atoms: [["Fe", [0, 0, 0]]], bonds: [], solid: { e: 416, label: "Fe(金属)", stubs: 4, ty: "met" } },
-    Hg_s: { name: "Hg", static: true, atoms: [["Hg", [0, 0, 0]]], bonds: [], solid: { e: 61, label: "Hg(液体)", stubs: 2, ty: "met" } },
-    Na_s: { name: "Na", static: true, atoms: [["Na", [0, 0, 0]]], bonds: [], solid: { e: 107, label: "Na(金属)", stubs: 4, ty: "met" } },
+    C_s: { name: "C", static: true, atoms: [["C", [0, 0, 0]]], bonds: [], solid: { e: 717, label: $t("C(黒鉛)"), stubs: 3, ty: "net" } },
+    S_s: { name: "S", static: true, atoms: [["S", [0, 0, 0]]], bonds: [], solid: { e: 279, label: $t("S(結晶)"), stubs: 2, ty: "net" } },
+    Cu_s: { name: "Cu", static: true, atoms: [["Cu", [0, 0, 0]]], bonds: [], solid: { e: 337, label: $t("Cu(金属)"), stubs: 4, ty: "met" } },
+    Fe_s: { name: "Fe", static: true, atoms: [["Fe", [0, 0, 0]]], bonds: [], solid: { e: 416, label: $t("Fe(金属)"), stubs: 4, ty: "met" } },
+    Hg_s: { name: "Hg", static: true, atoms: [["Hg", [0, 0, 0]]], bonds: [], solid: { e: 61, label: $t("Hg(液体)"), stubs: 2, ty: "met" } },
+    Na_s: { name: "Na", static: true, atoms: [["Na", [0, 0, 0]]], bonds: [], solid: { e: 107, label: $t("Na(金属)"), stubs: 4, ty: "met" } },
     CuO: { name: "CuO", static: true, atoms: [["Cu", [-0.95, 0, 0], 2], ["O", [0.95, 0, 0], -2]], bonds: [[0, 1, 1, { ty: "ion", e: 743, name: "Cu²⁺–O²⁻" }]] },
     HgO: { name: "HgO", static: true, atoms: [["Hg", [-1.05, 0, 0], 2], ["O", [1.05, 0, 0], -2]], bonds: [[0, 1, 1, { ty: "ion", e: 401, name: "Hg²⁺–O²⁻" }]] },
     Fe2O3: { name: "Fe₂O₃", static: true, atoms: [["Fe", [-1.2, 0, 0], 3], ["Fe", [1.2, 0, 0], 3], ["O", [0, 1.4, 0], -2], ["O", [0, -0.7, 1.2], -2], ["O", [0, -0.7, -1.2], -2]], bonds: [[0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4]].map((b, i) => [b[0], b[1], 1, { ty: "ion", e: i % 2 ? 400 : 401, name: "Fe³⁺–O²⁻" }]) },
     Na2Cl2: { name: "2NaCl", static: true, atoms: [["Na", [-1.3, -1.3, 0], 1], ["Cl", [1.3, -1.3, 0], -1], ["Na", [1.3, 1.3, 0], 1], ["Cl", [-1.3, 1.3, 0], -1]], bonds: [[0, 1], [1, 2], [2, 3], [3, 0]].map((b, i) => [b[0], b[1], 1, { ty: "ion", e: i % 2 ? 393 : 394, name: "Na⁺–Cl⁻" }]) },
-    Pb_s: { name: "Pb", static: true, atoms: [["Pb", [0, 0, 0]]], bonds: [], solid: { e: 195, label: "Pb(金属)", stubs: 4, ty: "met" } },
-    Al_s: { name: "Al", static: true, atoms: [["Al", [0, 0, 0]]], bonds: [], solid: { e: 326, label: "Al(金属)", stubs: 4, ty: "met" } },
+    Pb_s: { name: "Pb", static: true, atoms: [["Pb", [0, 0, 0]]], bonds: [], solid: { e: 195, label: $t("Pb(金属)"), stubs: 4, ty: "met" } },
+    Al_s: { name: "Al", static: true, atoms: [["Al", [0, 0, 0]]], bonds: [], solid: { e: 326, label: $t("Al(金属)"), stubs: 4, ty: "met" } },
     PbO: { name: "PbO", static: true, atoms: [["Pb", [-1.05, 0, 0], 2], ["O", [1.05, 0, 0], -2]], bonds: [[0, 1, 1, { ty: "ion", e: 661, name: "Pb²⁺–O²⁻" }]] },
     Al2O3: { name: "Al₂O₃", static: true, atoms: [["Al", [-1.2, 0, 0], 3], ["Al", [1.2, 0, 0], 3], ["O", [0, 1.4, 0], -2], ["O", [0, -0.7, 1.2], -2], ["O", [0, -0.7, -1.2], -2]], bonds: [[0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4]].map((b, i) => [b[0], b[1], 1, { ty: "ion", e: i % 2 ? 512 : 513, name: "Al³⁺–O²⁻" }]) },
     CaO: { name: "CaO", static: true, atoms: [["Ca", [-1.2, 0, 0], 2], ["O", [1.2, 0, 0], -2]], bonds: [[0, 1, 1, { ty: "ion", e: 1062, name: "Ca²⁺–O²⁻" }]] },
@@ -167,15 +167,15 @@
     NaOH: { name: "NaOH", static: true, atoms: [["Na", [-1.6, 0, 0], 1], ["O", [0.2, 0, 0], -1], ["H", [1.16, 0, 0]]], bonds: [[0, 1, 1, { ty: "ion", e: 537, name: "Na⁺–OH⁻" }], [1, 2, 1]] },
     C2H2: { name: "C₂H₂", atoms: [["C", [-0.6, 0, 0]], ["C", [0.6, 0, 0]], ["H", [-1.66, 0, 0]], ["H", [1.66, 0, 0]]], bonds: [[0, 1, 3], [0, 2, 1], [1, 3, 1]] },
     C6H6: { name: "C₆H₆", atoms: [0, 1, 2, 3, 4, 5].map((k) => ["C", [1.4 * Math.cos(k * TAU / 6), 1.4 * Math.sin(k * TAU / 6), 0]]).concat([0, 1, 2, 3, 4, 5].map((k) => ["H", [2.48 * Math.cos(k * TAU / 6), 2.48 * Math.sin(k * TAU / 6), 0]])), bonds: [[0, 1, 2], [1, 2, 1], [2, 3, 2], [3, 4, 1], [4, 5, 2], [5, 0, 1]].concat([0, 1, 2, 3, 4, 5].map((k) => [k, 6 + k, 1])) },
-    Zn_s: { name: "Zn", static: true, atoms: [["Zn", [0, 0, 0]]], bonds: [], solid: { e: 130, label: "Zn(金属)", stubs: 4, ty: "met" } },
+    Zn_s: { name: "Zn", static: true, atoms: [["Zn", [0, 0, 0]]], bonds: [], solid: { e: 130, label: $t("Zn(金属)"), stubs: 4, ty: "met" } },
     // ---- 水溶液のイオン(static。まわりに水分子の殻 = 水和 をまとう)----
-    Zn2: { name: "Zn²⁺", static: true, atoms: [["Zn", [0, 0, 0], 2]], bonds: [], hyd: { e: 2046, label: "Zn²⁺の水和", n: 4 } },
-    Cu2: { name: "Cu²⁺", static: true, atoms: [["Cu", [0, 0, 0], 2]], bonds: [], hyd: { e: 2100, label: "Cu²⁺の水和", n: 4 } },
-    Fe2: { name: "Fe²⁺", static: true, atoms: [["Fe", [0, 0, 0], 2]], bonds: [], hyd: { e: 1950, label: "Fe²⁺の水和", n: 4 } },
-    Hp: { name: "H⁺", static: true, atoms: [["H", [0, 0, 0], 1]], bonds: [], hyd: { e: 1090, label: "H⁺の水和", n: 4 } },
-    Nap: { name: "Na⁺", static: true, atoms: [["Na", [0, 0, 0], 1]], bonds: [], hyd: { e: 409, label: "Na⁺の水和", n: 4 } },
-    Clm: { name: "Cl⁻", static: true, atoms: [["Cl", [0, 0, 0], -1]], bonds: [], hyd: { e: 374, label: "Cl⁻の水和", n: 4 } },
-    OHm: { name: "OH⁻", static: true, atoms: [["O", [-0.48, 0, 0], -1], ["H", [0.48, 0, 0]]], bonds: [[0, 1, 1]], hyd: { e: 530, label: "OH⁻の水和", n: 3, atom: 0 } },
+    Zn2: { name: "Zn²⁺", static: true, atoms: [["Zn", [0, 0, 0], 2]], bonds: [], hyd: { e: 2046, label: $t("Zn²⁺の水和"), n: 4 } },
+    Cu2: { name: "Cu²⁺", static: true, atoms: [["Cu", [0, 0, 0], 2]], bonds: [], hyd: { e: 2100, label: $t("Cu²⁺の水和"), n: 4 } },
+    Fe2: { name: "Fe²⁺", static: true, atoms: [["Fe", [0, 0, 0], 2]], bonds: [], hyd: { e: 1950, label: $t("Fe²⁺の水和"), n: 4 } },
+    Hp: { name: "H⁺", static: true, atoms: [["H", [0, 0, 0], 1]], bonds: [], hyd: { e: 1090, label: $t("H⁺の水和"), n: 4 } },
+    Nap: { name: "Na⁺", static: true, atoms: [["Na", [0, 0, 0], 1]], bonds: [], hyd: { e: 409, label: $t("Na⁺の水和"), n: 4 } },
+    Clm: { name: "Cl⁻", static: true, atoms: [["Cl", [0, 0, 0], -1]], bonds: [], hyd: { e: 374, label: $t("Cl⁻の水和"), n: 4 } },
+    OHm: { name: "OH⁻", static: true, atoms: [["O", [-0.48, 0, 0], -1], ["H", [0.48, 0, 0]]], bonds: [[0, 1, 1]], hyd: { e: 530, label: $t("OH⁻の水和"), n: 3, atom: 0 } },
     H2Oaq: { name: "H₂O", static: true, atoms: [["O", [0, -0.07, 0]], ["H", [0.757, 0.517, 0]], ["H", [-0.757, 0.517, 0]]], bonds: [[0, 1, 1], [0, 2, 1]] },
     H2S: { name: "H₂S", atoms: [["S", [0, -0.45, 0]], ["H", [0.964, 0.48, 0]], ["H", [-0.964, 0.48, 0]]], bonds: [[0, 1, 1, { e: 363, name: "S–H" }], [0, 2, 1, { e: 363, name: "S–H" }]] },
     H2SO4: { name: "H₂SO₄", atoms: [["S", [0, 0, 0]], ["O", TET[0]], ["O", TET[1]], ["O", TET[2]], ["O", TET[3]], ["H", hAt(TET[2], add(norm(TET[2]), [0, 0.8, 0]), 0.96)], ["H", hAt(TET[3], add(norm(TET[3]), [0, 0.8, 0]), 0.96)]], bonds: [[0, 1, 2], [0, 2, 2], [0, 3, 1], [0, 4, 1], [3, 5, 1], [4, 6, 1]] },
@@ -193,46 +193,46 @@
   };
   // 反応の定義。map: 生成物の各原子(生成物の並び順)が、反応物のどの原子(反応物の並び順の通し番号)だったか
   const RXNS = [
-    { id: "h2o", gid: "water_syn", name: "水素の燃焼", react: ["H2", "H2", "O2"], prod: ["H2O", "H2O"], map: [4, 0, 2, 5, 1, 3], actual: -484 },
-    { id: "ch4", gid: "methane_burn", name: "メタンの燃焼", react: ["CH4", "O2", "O2"], prod: ["CO2", "H2O", "H2O"], map: [0, 5, 7, 6, 1, 2, 8, 3, 4], actual: -802 },
-    { id: "nh3", gid: "haber", name: "アンモニア合成", react: ["N2", "H2", "H2", "H2"], prod: ["NH3", "NH3"], map: [0, 2, 4, 6, 1, 3, 5, 7], actual: -92 },
-    { id: "hcl", name: "塩化水素の合成", react: ["H2", "Cl2"], prod: ["HCl", "HCl"], map: [0, 2, 1, 3], actual: -184 },
-    { id: "no", name: "一酸化窒素(吸熱)", react: ["N2", "O2"], prod: ["NO", "NO"], map: [0, 2, 1, 3], actual: 180 },
-    { id: "h2o_elec", gid: "water_elec", name: "水の分解(吸熱)", react: ["H2O", "H2O"], prod: ["H2", "H2", "O2"], map: [1, 4, 2, 5, 0, 3], actual: 484 },
-    { id: "h2o2", gid: "h2o2_dec", name: "過酸化水素の分解", react: ["H2O2", "H2O2"], prod: ["H2O", "H2O", "O2"], map: [0, 2, 3, 4, 6, 7, 1, 5], actual: -212 },
-    { id: "sabatier", gid: "sabatier", name: "メタンの合成", react: ["CO", "H2", "H2", "H2"], prod: ["CH4", "H2O"], map: [0, 2, 3, 4, 5, 1, 6, 7], actual: -206 },
-    { id: "hydro", gid: "hydrogenation", name: "エチレンの水素付加", react: ["C2H4", "H2"], prod: ["C2H6"], map: [0, 1, 2, 3, 6, 4, 5, 7], actual: -137 },
+    { id: "h2o", gid: "water_syn", name: $t("水素の燃焼"), react: ["H2", "H2", "O2"], prod: ["H2O", "H2O"], map: [4, 0, 2, 5, 1, 3], actual: -484 },
+    { id: "ch4", gid: "methane_burn", name: $t("メタンの燃焼"), react: ["CH4", "O2", "O2"], prod: ["CO2", "H2O", "H2O"], map: [0, 5, 7, 6, 1, 2, 8, 3, 4], actual: -802 },
+    { id: "nh3", gid: "haber", name: $t("アンモニア合成"), react: ["N2", "H2", "H2", "H2"], prod: ["NH3", "NH3"], map: [0, 2, 4, 6, 1, 3, 5, 7], actual: -92 },
+    { id: "hcl", name: $t("塩化水素の合成"), react: ["H2", "Cl2"], prod: ["HCl", "HCl"], map: [0, 2, 1, 3], actual: -184 },
+    { id: "no", name: $t("一酸化窒素(吸熱)"), react: ["N2", "O2"], prod: ["NO", "NO"], map: [0, 2, 1, 3], actual: 180 },
+    { id: "h2o_elec", gid: "water_elec", name: $t("水の分解(吸熱)"), react: ["H2O", "H2O"], prod: ["H2", "H2", "O2"], map: [1, 4, 2, 5, 0, 3], actual: 484 },
+    { id: "h2o2", gid: "h2o2_dec", name: $t("過酸化水素の分解"), react: ["H2O2", "H2O2"], prod: ["H2O", "H2O", "O2"], map: [0, 2, 3, 4, 6, 7, 1, 5], actual: -212 },
+    { id: "sabatier", gid: "sabatier", name: $t("メタンの合成"), react: ["CO", "H2", "H2", "H2"], prod: ["CH4", "H2O"], map: [0, 2, 3, 4, 5, 1, 6, 7], actual: -206 },
+    { id: "hydro", gid: "hydrogenation", name: $t("エチレンの水素付加"), react: ["C2H4", "H2"], prod: ["C2H6"], map: [0, 1, 2, 3, 6, 4, 5, 7], actual: -137 },
     // ---- 気体以外: 固体は「結晶から原子を切り離す(原子化)」、イオン結晶は「イオンの結合」で数える ----
-    { id: "coal", gid: "coal_burn", name: "炭の燃焼", react: ["C_s", "O2"], prod: ["CO2"], map: [0, 1, 2], actual: -394, basis: "黒鉛から炭素原子を切り離すエネルギー(717)を使う。" },
-    { id: "sulfur", gid: "sulfur_burn", name: "硫黄の燃焼", react: ["S_s", "O2"], prod: ["SO2"], map: [0, 1, 2], actual: -297, basis: "硫黄の結晶(S₈ の環)から原子を切り離すエネルギー(279)を使う。" },
-    { id: "cu", gid: "cu_ox", name: "銅の酸化", react: ["Cu_s", "Cu_s", "O2"], prod: ["CuO", "CuO"], map: [0, 2, 1, 3], actual: -314, basis: "金属から原子を切り離すエネルギー(337)を使う。酸化物の結晶ができる値(743)は、生成熱から逆算した、電子の移動と結晶化を合わせた値。" },
-    { id: "hg", gid: "hg_ox", name: "水銀の酸化", react: ["Hg_s", "Hg_s", "O2"], prod: ["HgO", "HgO"], map: [0, 2, 1, 3], actual: -182, basis: "液体の水銀から原子を切り離すエネルギー(61)を使う。酸化物の結晶ができる値(401)は、生成熱から逆算した値。" },
-    { id: "rust", gid: "rust", name: "鉄の錆", react: ["Fe_s", "Fe_s", "Fe_s", "Fe_s", "O2", "O2", "O2"], prod: ["Fe2O3", "Fe2O3"], map: [0, 1, 4, 5, 6, 2, 3, 7, 8, 9], actual: -1648, basis: "金属から原子を切り離すエネルギー(416)を使う。酸化物の結晶ができる値(Fe–O 1 本あたり約 400)は、生成熱から逆算した値。" },
-    { id: "nacl", gid: "nacl_elec", name: "塩の電気分解(吸熱)", react: ["Na2Cl2"], prod: ["Na_s", "Na_s", "Cl2"], map: [0, 2, 1, 3], actual: 822, xfer: { "Na:1>0": { e: -496, name: "Na⁺ + e⁻ → Na" }, "Cl:-1>0": { e: 349, name: "Cl⁻ → Cl + e⁻" } }, basis: "ボルン・ハーバー・サイクルの値: 格子エネルギー 787、Na のイオン化エネルギー 496、Cl の電子親和力 349、Na の昇華 107、Cl–Cl 243(NaCl 1 mol あたり)。実際の電気分解では、このエネルギーを電気で与える。" },
+    { id: "coal", gid: "coal_burn", name: $t("炭の燃焼"), react: ["C_s", "O2"], prod: ["CO2"], map: [0, 1, 2], actual: -394, basis: $t("黒鉛から炭素原子を切り離すエネルギー(717)を使う。") },
+    { id: "sulfur", gid: "sulfur_burn", name: $t("硫黄の燃焼"), react: ["S_s", "O2"], prod: ["SO2"], map: [0, 1, 2], actual: -297, basis: $t("硫黄の結晶(S₈ の環)から原子を切り離すエネルギー(279)を使う。") },
+    { id: "cu", gid: "cu_ox", name: $t("銅の酸化"), react: ["Cu_s", "Cu_s", "O2"], prod: ["CuO", "CuO"], map: [0, 2, 1, 3], actual: -314, basis: $t("金属から原子を切り離すエネルギー(337)を使う。酸化物の結晶ができる値(743)は、生成熱から逆算した、電子の移動と結晶化を合わせた値。") },
+    { id: "hg", gid: "hg_ox", name: $t("水銀の酸化"), react: ["Hg_s", "Hg_s", "O2"], prod: ["HgO", "HgO"], map: [0, 2, 1, 3], actual: -182, basis: $t("液体の水銀から原子を切り離すエネルギー(61)を使う。酸化物の結晶ができる値(401)は、生成熱から逆算した値。") },
+    { id: "rust", gid: "rust", name: $t("鉄の錆"), react: ["Fe_s", "Fe_s", "Fe_s", "Fe_s", "O2", "O2", "O2"], prod: ["Fe2O3", "Fe2O3"], map: [0, 1, 4, 5, 6, 2, 3, 7, 8, 9], actual: -1648, basis: $t("金属から原子を切り離すエネルギー(416)を使う。酸化物の結晶ができる値(Fe–O 1 本あたり約 400)は、生成熱から逆算した値。") },
+    { id: "nacl", gid: "nacl_elec", name: $t("塩の電気分解(吸熱)"), react: ["Na2Cl2"], prod: ["Na_s", "Na_s", "Cl2"], map: [0, 2, 1, 3], actual: 822, xfer: { "Na:1>0": { e: -496, name: "Na⁺ + e⁻ → Na" }, "Cl:-1>0": { e: 349, name: "Cl⁻ → Cl + e⁻" } }, basis: $t("ボルン・ハーバー・サイクルの値: 格子エネルギー 787、Na のイオン化エネルギー 496、Cl の電子親和力 349、Na の昇華 107、Cl–Cl 243(NaCl 1 mol あたり)。実際の電気分解では、このエネルギーを電気で与える。") },
     // ---- 残りの反応式(石灰・還元・テルミット・電解など)。水は気体として数える ----
-    { id: "hgo_dec", gid: "hgo_dec", name: "酸化水銀の分解", react: ["HgO", "HgO"], prod: ["Hg_s", "Hg_s", "O2"], map: [0, 2, 1, 3], actual: 182, basis: "酸化物の結晶を壊す値(401)は、生成熱から逆算した値。液体の水銀になる熱(61)を含む。" },
-    { id: "cuo_h2", gid: "cuo_h2", name: "酸化銅の水素還元", react: ["CuO", "H2"], prod: ["Cu_s", "H2O"], map: [0, 1, 2, 3], actual: -84, basis: "酸化物の結晶を壊す値(743)は、生成熱から逆算した値。水は気体として数える。" },
-    { id: "pbo_h2", gid: "pbo_h2", name: "酸化鉛の水素還元", react: ["PbO", "H2"], prod: ["Pb_s", "H2O"], map: [0, 1, 2, 3], actual: -24, basis: "酸化物の結晶を壊す値(661)は、生成熱から逆算した値。水は気体として数える。" },
-    { id: "thermite", gid: "thermite", name: "テルミット反応", react: ["Fe2O3", "Al_s", "Al_s"], prod: ["Al2O3", "Fe_s", "Fe_s"], map: [5, 6, 2, 3, 4, 0, 1], actual: -852, basis: "鉄の酸化物を壊す値と、アルミナの結晶ができる値(Al–O 1 本あたり約 512)は、生成熱から逆算した値。アルミナのほうが、はるかに安定なので、大きな熱が出る。" },
-    { id: "blast", gid: "blast", name: "高炉での鉄の還元", react: ["Fe2O3", "CO", "CO", "CO"], prod: ["Fe_s", "Fe_s", "CO2", "CO2", "CO2"], map: [0, 1, 5, 6, 2, 7, 8, 3, 9, 10, 4], actual: -25, basis: "鉄の酸化物を壊す値は生成熱から逆算した値。CO の三重結合は、CO₂ の二重結合に変わる(差の分だけ切れる)。" },
-    { id: "alumina_elec", gid: "alumina_elec", name: "アルミナの電解(吸熱)", react: ["Al2O3", "Al2O3"], prod: ["Al_s", "Al_s", "Al_s", "Al_s", "O2", "O2", "O2"], map: [0, 1, 5, 6, 2, 7, 3, 8, 4, 9], actual: 3351, basis: "アルミナの結晶を壊す値は、生成熱から逆算した値。とても安定なので、電気分解には大量のエネルギーが要る。" },
-    { id: "lime_slake", gid: "lime_slake", name: "生石灰に水", react: ["CaO", "H2O"], prod: ["CaOH2"], map: [0, 1, 2, 3, 4], actual: -109, basis: "結晶の結合の強さは、生成熱から逆算した値(CaO の Ca–O 1062 が、Ca(OH)₂ では 586 に)。同じ結合が強さを変えて残る分は『結合の強さの変化』として数える。水は気体として数える。" },
-    { id: "caco3_dec", gid: "caco3_dec", name: "石灰石の熱分解(吸熱)", react: ["CaCO3"], prod: ["CaO", "CO2"], map: [0, 3, 1, 2, 4], actual: 178, basis: "炭酸塩のイオン結合の強さ(約 660)は、生成熱から逆算した値。CaO ができると Ca–O が 1062 に強くなる。" },
-    { id: "limestone_acid", gid: "limestone_acid", name: "石灰石と塩酸", react: ["CaCO3", "HCl", "HCl"], prod: ["CaCl2", "H2O", "CO2"], map: [0, 6, 8, 3, 5, 7, 1, 2, 4], actual: -39, basis: "結晶の結合の強さは生成熱から逆算した値。HCl・水・CO₂ は気体として数える(実際は水溶液)。" },
-    { id: "na_water", gid: "na_water", name: "ナトリウムと水", react: ["Na_s", "Na_s", "H2O", "H2O"], prod: ["NaOH", "NaOH", "H2"], map: [0, 2, 3, 1, 5, 6, 4, 7], actual: -368, basis: "金属から原子を切り離す値(107)を使う。水酸化ナトリウムの Na–O(537)は、生成熱から逆算した値。水は気体として数える。" },
-    { id: "benzene", gid: "benzene_syn", name: "アセチレンからベンゼン", react: ["C2H2", "C2H2", "C2H2"], prod: ["C6H6"], map: [0, 1, 4, 5, 8, 9, 2, 3, 6, 7, 10, 11], actual: -631, basis: "平均結合エネルギーでは −366 kJ。実測との差は、ベンゼンの電子が環全体に広がる安定化(共鳴)など、平均値では表せない分。" },
+    { id: "hgo_dec", gid: "hgo_dec", name: $t("酸化水銀の分解"), react: ["HgO", "HgO"], prod: ["Hg_s", "Hg_s", "O2"], map: [0, 2, 1, 3], actual: 182, basis: $t("酸化物の結晶を壊す値(401)は、生成熱から逆算した値。液体の水銀になる熱(61)を含む。") },
+    { id: "cuo_h2", gid: "cuo_h2", name: $t("酸化銅の水素還元"), react: ["CuO", "H2"], prod: ["Cu_s", "H2O"], map: [0, 1, 2, 3], actual: -84, basis: $t("酸化物の結晶を壊す値(743)は、生成熱から逆算した値。水は気体として数える。") },
+    { id: "pbo_h2", gid: "pbo_h2", name: $t("酸化鉛の水素還元"), react: ["PbO", "H2"], prod: ["Pb_s", "H2O"], map: [0, 1, 2, 3], actual: -24, basis: $t("酸化物の結晶を壊す値(661)は、生成熱から逆算した値。水は気体として数える。") },
+    { id: "thermite", gid: "thermite", name: $t("テルミット反応"), react: ["Fe2O3", "Al_s", "Al_s"], prod: ["Al2O3", "Fe_s", "Fe_s"], map: [5, 6, 2, 3, 4, 0, 1], actual: -852, basis: $t("鉄の酸化物を壊す値と、アルミナの結晶ができる値(Al–O 1 本あたり約 512)は、生成熱から逆算した値。アルミナのほうが、はるかに安定なので、大きな熱が出る。") },
+    { id: "blast", gid: "blast", name: $t("高炉での鉄の還元"), react: ["Fe2O3", "CO", "CO", "CO"], prod: ["Fe_s", "Fe_s", "CO2", "CO2", "CO2"], map: [0, 1, 5, 6, 2, 7, 8, 3, 9, 10, 4], actual: -25, basis: $t("鉄の酸化物を壊す値は生成熱から逆算した値。CO の三重結合は、CO₂ の二重結合に変わる(差の分だけ切れる)。") },
+    { id: "alumina_elec", gid: "alumina_elec", name: $t("アルミナの電解(吸熱)"), react: ["Al2O3", "Al2O3"], prod: ["Al_s", "Al_s", "Al_s", "Al_s", "O2", "O2", "O2"], map: [0, 1, 5, 6, 2, 7, 3, 8, 4, 9], actual: 3351, basis: $t("アルミナの結晶を壊す値は、生成熱から逆算した値。とても安定なので、電気分解には大量のエネルギーが要る。") },
+    { id: "lime_slake", gid: "lime_slake", name: $t("生石灰に水"), react: ["CaO", "H2O"], prod: ["CaOH2"], map: [0, 1, 2, 3, 4], actual: -109, basis: $t("結晶の結合の強さは、生成熱から逆算した値(CaO の Ca–O 1062 が、Ca(OH)₂ では 586 に)。同じ結合が強さを変えて残る分は『結合の強さの変化』として数える。水は気体として数える。") },
+    { id: "caco3_dec", gid: "caco3_dec", name: $t("石灰石の熱分解(吸熱)"), react: ["CaCO3"], prod: ["CaO", "CO2"], map: [0, 3, 1, 2, 4], actual: 178, basis: $t("炭酸塩のイオン結合の強さ(約 660)は、生成熱から逆算した値。CaO ができると Ca–O が 1062 に強くなる。") },
+    { id: "limestone_acid", gid: "limestone_acid", name: $t("石灰石と塩酸"), react: ["CaCO3", "HCl", "HCl"], prod: ["CaCl2", "H2O", "CO2"], map: [0, 6, 8, 3, 5, 7, 1, 2, 4], actual: -39, basis: $t("結晶の結合の強さは生成熱から逆算した値。HCl・水・CO₂ は気体として数える(実際は水溶液)。") },
+    { id: "na_water", gid: "na_water", name: $t("ナトリウムと水"), react: ["Na_s", "Na_s", "H2O", "H2O"], prod: ["NaOH", "NaOH", "H2"], map: [0, 2, 3, 1, 5, 6, 4, 7], actual: -368, basis: $t("金属から原子を切り離す値(107)を使う。水酸化ナトリウムの Na–O(537)は、生成熱から逆算した値。水は気体として数える。") },
+    { id: "benzene", gid: "benzene_syn", name: $t("アセチレンからベンゼン"), react: ["C2H2", "C2H2", "C2H2"], prod: ["C6H6"], map: [0, 1, 4, 5, 8, 9, 2, 3, 6, 7, 10, 11], actual: -631, basis: $t("平均結合エネルギーでは −366 kJ。実測との差は、ベンゼンの電子が環全体に広がる安定化(共鳴)など、平均値では表せない分。") },
     // ---- 水溶液: 硫酸イオンのように、反応の前後で変わらないイオンは描かない(ネットイオン式)。イオンの殻 = 水和 を、エネルギーのイベントにする ----
-    { id: "zn_acid", gid: "zn_acid", name: "亜鉛と硫酸(水素の発生)", aq: true, react: ["Zn_s", "Hp", "Hp"], prod: ["Zn2", "H2"], map: [0, 1, 2], actual: -154, xfer: { "Zn:0>2": { e: 2639, name: "Zn → Zn²⁺ + 2e⁻" }, "H:1>0": { e: -1312, name: "H⁺ + e⁻ → H" } }, basis: "Zn + 2H⁺ → Zn²⁺ + H₂ という、イオンの反応だけを描く(硫酸イオンは、前後で変わらない見物人)。亜鉛の原子化 130、Zn のイオン化エネルギー 2639、H の電子親和力 1312、H⁺ の水和 1090、Zn²⁺ の水和 2046(いずれも mol あたり)で組み立てた。" },
-    { id: "cement", gid: "cement", name: "硫酸銅と鉄(銅がでる)", aq: true, react: ["Cu2", "Fe_s"], prod: ["Cu_s", "Fe2"], map: [0, 1], actual: -154, xfer: { "Cu:2>0": { e: -2703, name: "Cu²⁺ + 2e⁻ → Cu" }, "Fe:0>2": { e: 2321, name: "Fe → Fe²⁺ + 2e⁻" } }, basis: "Cu²⁺ + Fe → Cu + Fe²⁺ という、イオンの反応だけを描く(硫酸イオンは見物人)。イオン化エネルギー・水和エネルギー(Cu²⁺ 2100、Fe²⁺ 1950)・金属の原子化の足し算。水和エネルギーは文献値の幅があるので、ざっくりした値。" },
-    { id: "neutral", gid: "neutral", name: "中和(酸と塩基)", aq: true, react: ["Hp", "OHm"], prod: ["H2Oaq"], map: [1, 2, 0], actual: -57, xfer: { "H:1>0": { e: -1172, name: "H⁺と OH⁻ の静電引力" } }, extra: [{ name: "水蒸気 → 水(凝縮)", dE: -44, atom: 1 }], basis: "H⁺ + OH⁻ → H₂O を描く(Na⁺ や Cl⁻ は見物人)。水和をはがす 1090 + 530 のあと、気体中で H⁺ と OH⁻ が結びつく熱は 1635(O–H 結合 463 + 静電引力 1172)、さらに水蒸気が液体の水になる 44。" },
-    { id: "nacl_dissolve", name: "食塩が水に溶ける", aq: true, react: ["Na2Cl2"], prod: ["Nap", "Nap", "Clm", "Clm"], map: [0, 2, 1, 3], actual: 8, basis: "結晶のイオン結合を壊す 1574(2 mol 分)と、イオンの水和(Na⁺ 409、Cl⁻ 374)で出る熱がほぼ釣り合う。だから、食塩は、溶けても、ほとんど熱が出入りしない。" },
+    { id: "zn_acid", gid: "zn_acid", name: $t("亜鉛と硫酸(水素の発生)"), aq: true, react: ["Zn_s", "Hp", "Hp"], prod: ["Zn2", "H2"], map: [0, 1, 2], actual: -154, xfer: { "Zn:0>2": { e: 2639, name: "Zn → Zn²⁺ + 2e⁻" }, "H:1>0": { e: -1312, name: "H⁺ + e⁻ → H" } }, basis: $t("Zn + 2H⁺ → Zn²⁺ + H₂ という、イオンの反応だけを描く(硫酸イオンは、前後で変わらない見物人)。亜鉛の原子化 130、Zn のイオン化エネルギー 2639、H の電子親和力 1312、H⁺ の水和 1090、Zn²⁺ の水和 2046(いずれも mol あたり)で組み立てた。") },
+    { id: "cement", gid: "cement", name: $t("硫酸銅と鉄(銅がでる)"), aq: true, react: ["Cu2", "Fe_s"], prod: ["Cu_s", "Fe2"], map: [0, 1], actual: -154, xfer: { "Cu:2>0": { e: -2703, name: "Cu²⁺ + 2e⁻ → Cu" }, "Fe:0>2": { e: 2321, name: "Fe → Fe²⁺ + 2e⁻" } }, basis: $t("Cu²⁺ + Fe → Cu + Fe²⁺ という、イオンの反応だけを描く(硫酸イオンは見物人)。イオン化エネルギー・水和エネルギー(Cu²⁺ 2100、Fe²⁺ 1950)・金属の原子化の足し算。水和エネルギーは文献値の幅があるので、ざっくりした値。") },
+    { id: "neutral", gid: "neutral", name: $t("中和(酸と塩基)"), aq: true, react: ["Hp", "OHm"], prod: ["H2Oaq"], map: [1, 2, 0], actual: -57, xfer: { "H:1>0": { e: -1172, name: $t("H⁺と OH⁻ の静電引力") } }, extra: [{ name: $t("水蒸気 → 水(凝縮)"), dE: -44, atom: 1 }], basis: $t("H⁺ + OH⁻ → H₂O を描く(Na⁺ や Cl⁻ は見物人)。水和をはがす 1090 + 530 のあと、気体中で H⁺ と OH⁻ が結びつく熱は 1635(O–H 結合 463 + 静電引力 1172)、さらに水蒸気が液体の水になる 44。") },
+    { id: "nacl_dissolve", name: $t("食塩が水に溶ける"), aq: true, react: ["Na2Cl2"], prod: ["Nap", "Nap", "Clm", "Clm"], map: [0, 2, 1, 3], actual: 8, basis: $t("結晶のイオン結合を壊す 1574(2 mol 分)と、イオンの水和(Na⁺ 409、Cl⁻ 374)で出る熱がほぼ釣り合う。だから、食塩は、溶けても、ほとんど熱が出入りしない。") },
     // ---- 残り: 大きな分子・硫酸塩・硫化物。結晶の結合の強さは、実測の反応熱に合わせて逆算した値 ----
-    { id: "nacl_acid", gid: "nacl_acid", name: "塩と硫酸(塩酸の製法)", react: ["Na2Cl2", "H2SO4"], prod: ["Na2SO4", "HCl", "HCl"], map: [0, 2, 4, 5, 6, 7, 8, 9, 1, 10, 3], actual: 65, basis: "食塩の結晶を壊す 1574(2 mol 分)と、硫酸の O–H(463 × 2)を使う。硫酸ナトリウムの結晶の Na–O(787)は、反応熱に合わせて逆算した値。HCl は気体として逃げていく。吸熱だが、気体が逃げるので反応が進む。" },
-    { id: "chlorate_dec", gid: "chlorate_dec", name: "塩素酸カリウムの分解(酸素の製法)", react: ["KClO3", "KClO3"], prod: ["KCl", "KCl", "O2", "O2", "O2"], map: [0, 1, 5, 6, 2, 7, 3, 8, 4, 9], actual: -78, basis: "塩素酸イオンの Cl–O(205・243)は目安の値。K–O(665)と KCl の K–Cl(648)は、生成熱から逆算した値。" },
-    { id: "carbide", gid: "carbide_water", name: "カーバイドと水", react: ["CaC2", "H2O", "H2O"], prod: ["C2H2", "CaOH2"], map: [1, 2, 4, 7, 0, 3, 6, 5, 8], actual: -216, basis: "CaC₂ の Ca–C(428)は、反応熱に合わせて逆算した値。水は気体として数える(液体の水なら −128)。アセチレンの三重結合は、そのまま残る。" },
-    { id: "claus", gid: "claus", name: "二酸化硫黄と硫化水素", react: ["SO2", "H2S", "H2S"], prod: ["S_s", "S_s", "S_s", "H2O", "H2O"], map: [0, 3, 6, 1, 4, 5, 2, 7, 8], actual: -146, basis: "SO₂ の S=O(538)と H₂S の S–H(363)は、分子ごとの値を使った。水は気体として数える(液体の水なら −234)。" },
-    { id: "glucose_burn", gid: "glucose_burn", name: "グルコースの燃焼(呼吸)", react: ["C6H12O6", "O2", "O2", "O2", "O2", "O2", "O2"], prod: ["CO2", "CO2", "CO2", "CO2", "CO2", "CO2", "H2O", "H2O", "H2O", "H2O", "H2O", "H2O"], map: [0, 7, 25, 1, 8, 27, 2, 9, 29, 3, 10, 31, 4, 5, 33, 6, 11, 35, 24, 12, 19, 26, 13, 20, 28, 14, 21, 30, 15, 22, 32, 16, 23, 34, 17, 18], actual: -2538, basis: "分子が大きいので、平均結合エネルギーの誤差が目立つ(約 7%)。水は気体として数える(液体の水なら −2803)。体の中では、この熱を、少しずつ、段階をふんで取り出す。" },
-    { id: "ferment", gid: "ferment", name: "アルコール発酵", react: ["C6H12O6"], prod: ["C2H5OH", "C2H5OH", "CO2", "CO2"], map: [0, 1, 8, 12, 19, 14, 13, 21, 20, 6, 4, 5, 17, 18, 23, 16, 22, 15, 2, 9, 7, 3, 10, 11], actual: -69, basis: "実際の発熱は小さい(−69 kJ)。平均結合エネルギーでは −215 kJ と大きくずれる。差が熱の大きさに近いほど、平均値では当てられない、という例。酵母は、この小さな熱と引き換えに、ATP をつくる。" },
+    { id: "nacl_acid", gid: "nacl_acid", name: $t("塩と硫酸(塩酸の製法)"), react: ["Na2Cl2", "H2SO4"], prod: ["Na2SO4", "HCl", "HCl"], map: [0, 2, 4, 5, 6, 7, 8, 9, 1, 10, 3], actual: 65, basis: $t("食塩の結晶を壊す 1574(2 mol 分)と、硫酸の O–H(463 × 2)を使う。硫酸ナトリウムの結晶の Na–O(787)は、反応熱に合わせて逆算した値。HCl は気体として逃げていく。吸熱だが、気体が逃げるので反応が進む。") },
+    { id: "chlorate_dec", gid: "chlorate_dec", name: $t("塩素酸カリウムの分解(酸素の製法)"), react: ["KClO3", "KClO3"], prod: ["KCl", "KCl", "O2", "O2", "O2"], map: [0, 1, 5, 6, 2, 7, 3, 8, 4, 9], actual: -78, basis: $t("塩素酸イオンの Cl–O(205・243)は目安の値。K–O(665)と KCl の K–Cl(648)は、生成熱から逆算した値。") },
+    { id: "carbide", gid: "carbide_water", name: $t("カーバイドと水"), react: ["CaC2", "H2O", "H2O"], prod: ["C2H2", "CaOH2"], map: [1, 2, 4, 7, 0, 3, 6, 5, 8], actual: -216, basis: $t("CaC₂ の Ca–C(428)は、反応熱に合わせて逆算した値。水は気体として数える(液体の水なら −128)。アセチレンの三重結合は、そのまま残る。") },
+    { id: "claus", gid: "claus", name: $t("二酸化硫黄と硫化水素"), react: ["SO2", "H2S", "H2S"], prod: ["S_s", "S_s", "S_s", "H2O", "H2O"], map: [0, 3, 6, 1, 4, 5, 2, 7, 8], actual: -146, basis: $t("SO₂ の S=O(538)と H₂S の S–H(363)は、分子ごとの値を使った。水は気体として数える(液体の水なら −234)。") },
+    { id: "glucose_burn", gid: "glucose_burn", name: $t("グルコースの燃焼(呼吸)"), react: ["C6H12O6", "O2", "O2", "O2", "O2", "O2", "O2"], prod: ["CO2", "CO2", "CO2", "CO2", "CO2", "CO2", "H2O", "H2O", "H2O", "H2O", "H2O", "H2O"], map: [0, 7, 25, 1, 8, 27, 2, 9, 29, 3, 10, 31, 4, 5, 33, 6, 11, 35, 24, 12, 19, 26, 13, 20, 28, 14, 21, 30, 15, 22, 32, 16, 23, 34, 17, 18], actual: -2538, basis: $t("分子が大きいので、平均結合エネルギーの誤差が目立つ(約 7%)。水は気体として数える(液体の水なら −2803)。体の中では、この熱を、少しずつ、段階をふんで取り出す。") },
+    { id: "ferment", gid: "ferment", name: $t("アルコール発酵"), react: ["C6H12O6"], prod: ["C2H5OH", "C2H5OH", "CO2", "CO2"], map: [0, 1, 8, 12, 19, 14, 13, 21, 20, 6, 4, 5, 17, 18, 23, 16, 22, 15, 2, 9, 7, 3, 10, 11], actual: -69, basis: $t("実際の発熱は小さい(−69 kJ)。平均結合エネルギーでは −215 kJ と大きくずれる。差が熱の大きさに近いほど、平均値では当てられない、という例。酵母は、この小さな熱と引き換えに、ATP をつくる。") },
   ];
 
   const eqText = (d) => molList(d.react) + " → " + molList(d.prod);
@@ -311,7 +311,7 @@
       if (t.solid) t.atoms.forEach((_, q) => forms.push({ a: idx[q], b: idx[q], o: 1, self: true, ty: t.solid.ty, ov: { e: t.solid.e, name: t.solid.label } }));
       base += t.atoms.length;
     });
-    if (base !== N) throw new Error("反応の定義: 原子の数が合いません " + def.id);
+    if (base !== N) throw new Error($t("反応の定義: 原子の数が合いません ") + def.id);
     relaxMols(pm, 2.9, rng);
     const gcen = centroid(pm.map((m) => m.c)), DR = new Array(N);
     pm.forEach((m, pi) => {
@@ -347,7 +347,7 @@
     // 電荷が変わる原子 = 電子の移動
     atoms.forEach((a, j) => {
       if (a.q === Q1[j]) return;
-      const x = (def.xfer && def.xfer[a.el + ":" + a.q + ">" + Q1[j]]) || { e: 0, name: "電子の移動" };
+      const x = (def.xfer && def.xfer[a.el + ":" + a.q + ">" + Q1[j]]) || { e: 0, name: $t("電子の移動") };
       xfers.push({ a: j, b: j, o: 1, self: true, xfer: true, ty: "cov", dE: x.e, name: x.name, e: Math.abs(x.e) });
     });
     const finish = (list, kind, ws) => list.forEach((x, i) => {
@@ -390,7 +390,7 @@
   Object.assign(ch, fit(ch.cv, 0, 170));
   let lastStep = -1;
   const stepsEl = $("steps");
-  ["① 近づく", "② 切る", "③ ばらばら", "④ つくる", "⑤ 完成"].forEach((n, i) => { const e = document.createElement("span"); e.textContent = n; if (i === 1) e.className = "cold"; if (i === 3) e.className = "hot"; stepsEl.appendChild(e); });
+  [$t("① 近づく"), $t("② 切る"), $t("③ ばらばら"), $t("④ つくる"), $t("⑤ 完成")].forEach((n, i) => { const e = document.createElement("span"); e.textContent = n; if (i === 1) e.className = "cold"; if (i === 3) e.className = "hot"; stepsEl.appendChild(e); });
 
   const SUBN = "₀₁₂₃₄₅₆₇₈₉";
   function molList(keys) { // ["NH3","NH3"] -> "2NH₃"
@@ -426,15 +426,15 @@
     const heat = NET < 0, names = molList(def.react), outs = molList(def.prod), hasX = POST.some((x) => x.xfer);
     const pos = EVTS.filter((x) => x.dE > 0), neg = EVTS.filter((x) => x.dE < 0), after = POST.filter((x) => x.dE !== 0 || x.xfer);
     STEPS = [
-      { r: [0, 0.27], t: "近づく", s: names },
-      { r: [0.27, 0.51], t: "結合を切る(エネルギーを吸収)", s: "結晶や分子の結合を切るには、外からエネルギーが必要。" + summary(BREAKS) },
-      { r: [0.51, 0.62], t: "ばらばらの原子", s: "切る結合をすべて切った状態。エネルギーは " + fmt(EHOLD) + " kJ" },
-      { r: [0.62, 0.9], t: hasX ? "電子が移り、新しい結合ができる" : "新しい結合ができる(熱を放出)", s: (hasX ? "電子の受け渡しで、原子がイオンに(あるいは、イオンが原子に)なる。" : "結合ができるたびに、エネルギーが熱や光として出ていく。") + (after.length <= 4 ? summary(after) : "") },
-      { r: [0.9, 1.01], t: outs + " ができた", s: heat ? "吸収 " + TOTAL_IN + " kJ より放出 " + TOTAL_OUT + " kJ が大きい。差の " + Math.abs(NET) + " kJ が熱として出る(発熱)" : "吸収 " + TOTAL_IN + " kJ より放出 " + TOTAL_OUT + " kJ が小さい。足りない " + Math.abs(NET) + " kJ は、外から加え続ける必要がある(吸熱)" },
+      { r: [0, 0.27], t: $t("近づく"), s: names },
+      { r: [0.27, 0.51], t: $t("結合を切る(エネルギーを吸収)"), s: $t("結晶や分子の結合を切るには、外からエネルギーが必要。") + summary(BREAKS) },
+      { r: [0.51, 0.62], t: $t("ばらばらの原子"), s: $t("切る結合をすべて切った状態。エネルギーは {0} kJ", [fmt(EHOLD)]) },
+      { r: [0.62, 0.9], t: hasX ? $t("電子が移り、新しい結合ができる") : $t("新しい結合ができる(熱を放出)"), s: (hasX ? $t("電子の受け渡しで、原子がイオンに(あるいは、イオンが原子に)なる。") : $t("結合ができるたびに、エネルギーが熱や光として出ていく。")) + (after.length <= 4 ? summary(after) : "") },
+      { r: [0.9, 1.01], t: $t("{0} ができた", [outs]), s: heat ? $t("吸収 {0} kJ より放出 {1} kJ が大きい。差の {2} kJ が熱として出る(発熱)", [TOTAL_IN, TOTAL_OUT, Math.abs(NET)]) : $t("吸収 {0} kJ より放出 {1} kJ が小さい。足りない {2} kJ は、外から加え続ける必要がある(吸熱)", [TOTAL_IN, TOTAL_OUT, Math.abs(NET)]) },
     ];
     const gasOnly = !def.basis;
-    $("rxNote").textContent = "吸収: " + summary(pos) + " = " + TOTAL_IN + " kJ ／ 放出: " + summary(neg) + " = " + TOTAL_OUT + " kJ ／ 差 " + fmt(NET) + " kJ(" + (heat ? "発熱" : "吸熱") + ")。" +
-      (gasOnly ? "平均結合エネルギーによる近似値。実測は " + fmt(def.actual) + " kJ(すべて気体として)。化学タブの値と違うのは、水などが液体になるときの熱(凝縮熱)を含むかどうかの違い。" : def.basis + " 実測は " + fmt(def.actual) + " kJ。");
+    $("rxNote").textContent = $t("吸収: {0} = {1} kJ ／ 放出: {2} = {3} kJ ／ 差 {4} kJ({5})。", [summary(pos), TOTAL_IN, summary(neg), TOTAL_OUT, fmt(NET), heat ? $t("発熱") : $t("吸熱")]) +
+      (gasOnly ? $t("平均結合エネルギーによる近似値。実測は {0} kJ(すべて気体として)。化学タブの値と違うのは、水などが液体になるときの熱(凝縮熱)を含むかどうかの違い。", [fmt(def.actual)]) : def.basis + $t(" 実測は {0} kJ。", [fmt(def.actual)]));
     rx.t = 0; rx.parts = []; rx.flashes = []; rx.heat = 0; rx.cold = 0; rx.fireFrom = undefined; lastStep = -1;
     [...$("rxChips").children].forEach((c, i) => c.classList.toggle("on", i === idx));
   }
@@ -614,7 +614,7 @@
     }
     $("lgIn").textContent = Math.round(inNow) + " kJ"; $("lgOut").textContent = Math.round(outNow) + " kJ";
     const net = Math.round(inNow - outNow), ne = $("lgNet");
-    ne.textContent = fmt(net) + " kJ" + (t > 0.93 ? (net < 0 ? "(発熱)" : "(吸熱)") : "");
+    ne.textContent = fmt(net) + " kJ" + (t > 0.93 ? (net < 0 ? $t("(発熱)") : $t("(吸熱)")) : "");
     ne.className = "v " + (net < 0 ? "hotc" : net > 0 ? "cold" : "");
     $("seek").value = Math.round(t * 1000);
     renderChart(t, E);
@@ -632,8 +632,8 @@
     };
     level(0, "0", "#8d93a8"); level(EHOLD, fmt(EHOLD), "#5cc8ff"); level(NET, fmt(NET), NET < 0 ? "#ff8a3d" : "#5cc8ff");
     g.fillStyle = "#8d93a8"; g.textAlign = "left";
-    g.fillText("反応物", L + 4, Y(0) + (NET < 0 ? -8 : 10)); g.fillText("ばらばらの原子", L + 4, Y(EHOLD) - 8); g.fillText("生成物", L + 4, Y(NET) + (NET < 0 ? 10 : -8));
-    g.textAlign = "center"; g.fillText("時間 →", (L + R) / 2, H - 6);
+    g.fillText($t("反応物"), L + 4, Y(0) + (NET < 0 ? -8 : 10)); g.fillText($t("ばらばらの原子"), L + 4, Y(EHOLD) - 8); g.fillText($t("生成物"), L + 4, Y(NET) + (NET < 0 ? 10 : -8));
+    g.textAlign = "center"; g.fillText($t("時間 →"), (L + R) / 2, H - 6);
     const N = 260, pts = []; for (let i = 0; i <= N; i++) pts.push([i / N, energyAt(i / N)]);
     g.lineWidth = 2; g.lineJoin = "round"; g.strokeStyle = "rgba(140,148,176,.28)"; g.beginPath(); pts.forEach((p, i) => { i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1])); }); g.stroke();
     g.lineWidth = 3;
@@ -662,7 +662,7 @@
       const x = R - 14, up = NET > 0, col = up ? "#5cc8ff" : "#ff8a3d", tip = Y(NET), s = up ? 1 : -1;
       g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(x, Y(0)); g.lineTo(x, tip + 5 * s); g.stroke();
       g.beginPath(); g.moveTo(x - 5, tip + 10 * s); g.lineTo(x, tip); g.lineTo(x + 5, tip + 10 * s); g.fill();
-      g.textAlign = "center"; g.fillText("反応熱 " + fmt(NET) + " kJ(" + (up ? "吸熱" : "発熱") + ")", X(0.5), Math.abs(Y(0) - Y(NET)) < 34 ? Math.max(Y(0), Y(NET)) + 14 : (Y(0) + Y(NET)) / 2);
+      g.textAlign = "center"; g.fillText($t("反応熱 {0} kJ({1})", [fmt(NET), up ? $t("吸熱") : $t("発熱")]), X(0.5), Math.abs(Y(0) - Y(NET)) < 34 ? Math.max(Y(0), Y(NET)) + 14 : (Y(0) + Y(NET)) / 2);
     }
     const mx = X(t), my = Y(Ecur); halo(g, mx, my, 16, Ecur > EHOLD * 0.5 ? COLD : WARM, 0.8);
     g.fillStyle = "#fff"; g.beginPath(); g.arc(mx, my, 3.5, 0, TAU); g.fill();
@@ -695,13 +695,13 @@
   //  原子ビュー
   // =====================================================================
   const ELS = {
-    H: { z: 1, a: 1, name: "水素 (H)", note: "電子は 1 個。あと 1 個で最外殻が満員(ヘリウムと同じ)になるので、結合して電子を共有したがる。" },
-    He: { z: 2, a: 4, name: "ヘリウム (He)", note: "最外殻がすでに満員。電子を受け渡す必要がないので、ほとんど他の原子と結合しない(貴ガス)。" },
-    C: { z: 6, a: 12, name: "炭素 (C)", note: "最外殻の電子が 4 個。4 本の結合の手を持ち、鎖や環をつくれる。生命の骨格になる元素。" },
-    N: { z: 7, a: 14, name: "窒素 (N)", note: "最外殻の電子が 5 個。3 本の結合の手を持つ。N₂ は三重結合で、とても切れにくい。" },
-    O: { z: 8, a: 16, name: "酸素 (O)", note: "最外殻の電子が 6 個。あと 2 個ほしいので、水素などと 2 本の結合をつくる。電気陰性度が大きい。" },
-    Na: { z: 11, a: 23, name: "ナトリウム (Na)", note: "最外殻の電子が 1 個だけ。手放しやすく、Na⁺ になって、ネオンと同じ電子配置になる。", ion: -1 },
-    Cl: { z: 17, a: 35, name: "塩素 (Cl)", note: "最外殻の電子が 7 個。あと 1 個で満員になるので、電子を受け取りやすく、Cl⁻ になる。", ion: 1 },
+    H: { z: 1, a: 1, name: $t("水素 (H)"), note: $t("電子は 1 個。あと 1 個で最外殻が満員(ヘリウムと同じ)になるので、結合して電子を共有したがる。") },
+    He: { z: 2, a: 4, name: $t("ヘリウム (He)"), note: $t("最外殻がすでに満員。電子を受け渡す必要がないので、ほとんど他の原子と結合しない(貴ガス)。") },
+    C: { z: 6, a: 12, name: $t("炭素 (C)"), note: $t("最外殻の電子が 4 個。4 本の結合の手を持ち、鎖や環をつくれる。生命の骨格になる元素。") },
+    N: { z: 7, a: 14, name: $t("窒素 (N)"), note: $t("最外殻の電子が 5 個。3 本の結合の手を持つ。N₂ は三重結合で、とても切れにくい。") },
+    O: { z: 8, a: 16, name: $t("酸素 (O)"), note: $t("最外殻の電子が 6 個。あと 2 個ほしいので、水素などと 2 本の結合をつくる。電気陰性度が大きい。") },
+    Na: { z: 11, a: 23, name: $t("ナトリウム (Na)"), note: $t("最外殻の電子が 1 個だけ。手放しやすく、Na⁺ になって、ネオンと同じ電子配置になる。"), ion: -1 },
+    Cl: { z: 17, a: 35, name: $t("塩素 (Cl)"), note: $t("最外殻の電子が 7 個。あと 1 個で満員になるので、電子を受け取りやすく、Cl⁻ になる。"), ion: 1 },
   };
   const atom = { cv: $("cvAt"), cam: newCam(0.5, -0.45), el: "O", ion: 0, nuc: null, mode: "bohr", cloud: [] };
   Object.assign(atom, fit(atom.cv, 0.8));
@@ -752,14 +752,14 @@
   function updateAtomInfo() {
     const d = ELS[atom.el], e = d.z + atom.ion, sh = shellsOf(e), chg = d.z - e;
     atom.nuc = buildNucleus(d); atom.cloud = buildCloud(e);
-    $("atT").textContent = d.name; $("atS").textContent = "原子番号 " + d.z + " / 質量数 " + d.a;
+    $("atT").textContent = d.name; $("atS").textContent = $t("原子番号 {0} / 質量数 {1}", [d.z, d.a]);
     $("nP").textContent = d.z; $("nN").textContent = d.a - d.z; $("nE").textContent = e; $("nV").textContent = sh.length ? sh[sh.length - 1] : 0;
-    $("cfg").textContent = sh.join("-"); $("chg").textContent = chg === 0 ? "0(中性)" : (chg > 0 ? "+" : "−") + Math.abs(chg);
-    $("atNote").textContent = d.note + (atom.mode === "cloud" ? "\n電子雲: 点が濃いところほど、電子が見つかりやすい。電子は『1つの点が軌道を回る』のではなく、確率として空間に広がっている。球形が s 軌道、ダンベル形が p 軌道。" : "");
+    $("cfg").textContent = sh.join("-"); $("chg").textContent = chg === 0 ? $t("0(中性)") : (chg > 0 ? "+" : "−") + Math.abs(chg);
+    $("atNote").textContent = d.note + (atom.mode === "cloud" ? $t("\n電子雲: 点が濃いところほど、電子が見つかりやすい。電子は『1つの点が軌道を回る』のではなく、確率として空間に広がっている。球形が s 軌道、ダンベル形が p 軌道。") : "");
     $("atNote").style.whiteSpace = "pre-line";
     $("mdBohr").classList.toggle("on", atom.mode === "bohr"); $("mdCloud").classList.toggle("on", atom.mode === "cloud");
     const b = $("ionBtn");
-    if (d.ion) { b.classList.remove("hidden"); b.textContent = atom.ion ? "もとの原子にもどす" : d.ion < 0 ? "電子を 1 個手放す → " + atom.el + "⁺" : "電子を 1 個受け取る → " + atom.el + "⁻"; b.classList.toggle("on", !!atom.ion); }
+    if (d.ion) { b.classList.remove("hidden"); b.textContent = atom.ion ? $t("もとの原子にもどす") : d.ion < 0 ? $t("電子を 1 個手放す → {0}⁺", [atom.el]) : $t("電子を 1 個受け取る → {0}⁻", [atom.el]); b.classList.toggle("on", !!atom.ion); }
     else b.classList.add("hidden");
     [...$("elChips").children].forEach((c) => c.classList.toggle("on", c.dataset.el === atom.el));
   }
