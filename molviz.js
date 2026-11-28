@@ -1,5 +1,6 @@
 // 分子構造エンジン: SMILES を解析 → 2D配置(距離制約による最適化) → SVG描画 / 結合の解析
 (function (root) {
+  const _vsT = (ja) => (typeof $t === "function" ? $t(ja) : ja); // 立体形の名前(英語モードでは、英語)
   "use strict";
   // ---- 基礎データ ----
   const ORG = { B: [3], C: [4], N: [3, 5], O: [2], P: [3, 5], S: [2, 4, 6], F: [1], Cl: [1], Br: [1], I: [1] };
@@ -132,9 +133,9 @@
       const lp = Math.max(0, Math.floor((VE[a.el] - order - (a.hs || 0) - a.charge) / 2));
       const sn = n + lp;
       let name = "", ang = 0;
-      if (sn === 2) { name = "直線形"; ang = 180; } else if (sn === 3) { name = lp ? "折れ線形" : "平面三角形"; ang = lp ? 117 : 120; }
-      else if (sn === 4) { name = lp === 0 ? "正四面体形" : lp === 1 ? "三角錐形" : "折れ線形"; ang = lp === 0 ? 109.5 : lp === 1 ? 107 : 104.5; }
-      else if (sn === 5) { name = "三方両錐形"; ang = 90; } else if (sn === 6) { name = "正八面体形"; ang = 90; }
+      if (sn === 2) { name = _vsT("直線形"); ang = 180; } else if (sn === 3) { name = lp ? _vsT("折れ線形") : _vsT("平面三角形"); ang = lp ? 117 : 120; }
+      else if (sn === 4) { name = lp === 0 ? _vsT("正四面体形") : lp === 1 ? _vsT("三角錐形") : _vsT("折れ線形"); ang = lp === 0 ? 109.5 : lp === 1 ? 107 : 104.5; }
+      else if (sn === 5) { name = _vsT("三方両錐形"); ang = 90; } else if (sn === 6) { name = _vsT("正八面体形"); ang = 90; }
       if (name && !dative) out.push({ atom: idx, el: a.el, name, angle: ang, lp });
     });
     return out;

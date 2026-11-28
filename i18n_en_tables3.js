@@ -10,4 +10,6 @@ I18N.add({
   "極性が非常に強い分子。水素結合で、沸点が19.5℃と高い": "An extremely polar molecule. Through hydrogen bonds its boiling point is a high 19.5 °C.",
   "OH基を3つ持ち、水素結合で、粘り気が強い": "It has three OH groups and, through hydrogen bonds, is very viscous.",
   "弱い極性": "Weakly polar", "正四面体形で、無極性": "Tetrahedral and nonpolar",
+  // ---- 立体形(VSEPR、molviz.js) ----
+  "直線形": "Linear", "折れ線形": "Bent", "平面三角形": "Trigonal planar", "正四面体形": "Tetrahedral", "三角錐形": "Trigonal pyramidal", "三方両錐形": "Trigonal bipyramidal", "正八面体形": "Octahedral",
 });

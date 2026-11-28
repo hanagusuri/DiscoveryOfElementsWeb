@@ -167,7 +167,7 @@
     const SOL = D().SOLUBILITY;
     html += $t(`<h4>沈殿の表(イオンの組み合わせ)</h4>`) + (has("precipitation") ?
       `<table class="btable soltable"><tr><th></th>${SOL.cols.map((c) => `<th>${c}</th>`).join("")}</tr>` +
-      SOL.rows.map(([cat, row]) => `<tr><td><b>${cat}</b></td>${row.map((x) => `<td class="${x === "s" ? "sol" : x === "微溶" ? "part" : "ppt"}">${x === "s" ? $t("溶ける") : $t(x)}</td>`).join("")}</tr>`).join("") + `</table>` : $t(`<div class="perf">🔒 沈殿反応の実験で、表が見えてくる</div>`));
+      SOL.rows.map(([cat, row]) => `<tr><td><b>${cat}</b></td>${row.map((x) => `<td class="${x === "s" ? "sol" : x === $t("微溶") ? "part" : "ppt"}">${x === "s" ? $t("溶ける") : $t(x)}</td>`).join("")}</tr>`).join("") + `</table>` : $t(`<div class="perf">🔒 沈殿反応の実験で、表が見えてくる</div>`));
     return html;
   }
 
@@ -233,7 +233,7 @@
         break; }
       case "flame": {
         const hit = cats.find((c) => D().FLAME[c]);
-        if (hit) { R.text = $t(`炎が{0}に染まった。→ {1}`, [D().FLAME[hit], hit]); R.color = flameCol(D().FLAME[hit]); R.grants.push("flame_test"); }
+        if (hit) { R.text = $t(`炎が{0}に染まった。→ {1}`, [$t(D().FLAME[hit]).toLowerCase(), hit]); R.color = flameCol(D().FLAME[hit]); R.grants.push("flame_test"); }
         else R.text = $t("炎の色は変わらなかった。");
         break; }
     }
