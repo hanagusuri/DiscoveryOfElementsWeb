@@ -29,6 +29,7 @@
 - アイテムの由来(ITEM_ROWS の年代・出典)は、`i18n_en_notes.js` の語の辞書と、年代の書式(「1803年 ドルトン」→ 1803, Dalton / 「19世紀後半」→ late 19th century)で、全件、英語になる(データは日本語のまま、表示のときに `I18N.note()` で訳す)。`tools/i18n_coverage.js` も、訳したあとの文で数える。
 - 時代別の用途(ERA_USES: `i18n_en_erauses.js`、アイテムid → [第1期, 第2期, 第3期, 第4期]。無い期は null)も、英訳済み。
 - 化学の小さな表(FAMILIES・YIELDS・EXTRACTS・MOLS・EQUILIBRIA・EQUATIONS・KINETICS・SOLUB・GAS_SOL・WEAK_ACIDS・DECAY・IONIZE・ION_INFO・SOLUBILITY・REPLAY・FORMULAS)は、`i18n_en_tables1〜3.js`(日本語の原文をキーにした辞書)で、英訳済み。`i18n_apply.js` の `TABLES` に載せた表は、値の文字列を、この辞書で置き換える(辞書に無い文字列、数値、記号は、そのまま)。ロジックに使う語を含む表(`FLAME` の色名、`EXTRACT_VERB` のキー、`PEOPLE` の `key`)は、載せない。
+- 追体験の画面(`replayui.js`)の文言は、`$t` で包み、`i18n_en_replayui1〜4.js`(日本語の原文をキーにした辞書)で、英訳済み。文字列とテンプレートの日本語を、`$t` で包む作業は、機械的な変換(HTMLのタグの外の、日本語を含む区間ごとに、`{0}` の差し込みつきで包む)で行い、日本語モードで、変換前後の画面が、同じであることを、確かめた。
 - 未訳(日本語のまま): 管理画面(admin)。データの表は、上のロジック用の語を除いて、すべて英訳済み(`node tools/i18n_coverage.js` の残りは、`PEOPLE` の `key`・`FLAME`・`EXTRACT_VERB`)。画面の文言($t で包んでいないもの)は、この数え方に入らないので、英語で遊びながら、ブラウザのコンソールで `I18N.miss` を見る
 
 ## 手がかりと目標(迷わせないための仕組み)
