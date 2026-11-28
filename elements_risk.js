@@ -2,7 +2,7 @@
 (function (_T, _rowOf, _D) {
   // ---- 研究所のメンバー: 1人ずつ、専門分野と固有の能力を持つ ----
   // fx: sp{業界:売値+x} sc{業界:原料費-x} cap(生産量) yadd(歩留まり) ovh(管理費-x) ptm(毎月の知識) safety(事故の確率-x) disc(発見の謝礼+x) pdisc(特許費-x) imp(工程改良費-x) disaster(災害の被害-x) premium(保険料-x)
-  _D.MEMBER_SLOTS = [0, 2, 3, 4, 6, 8]; // 研究所の段階ごとの、メンバーの枠
+  _D.MEMBER_SLOTS = [0, 2, 3, 4, 6, 8, 8, 8]; // 研究所の段階ごとの、メンバーの枠
   _D.MEMBERS = [
     { id: "m_smith", name: "冶金の親方", emoji: "⚒️", field: "冶金", era: 1, gold: 80, pt: 3, salary: 12, fx: { sc: { metal: 0.10 }, sp: { metal: 0.08 } }, desc: "金属の扱いに長けた職人頭。建設・金属の原料費−10%、売値+8%。" },
     { id: "m_potter", name: "窯業の名工", emoji: "🏺", field: "窯業", era: 1, gold: 80, pt: 3, salary: 12, fx: { sc: { ceram: 0.10 }, sp: { ceram: 0.10 } }, desc: "窯の火加減を知り尽くした名工。窯業・ガラスの原料費−10%、売値+10%。" },
