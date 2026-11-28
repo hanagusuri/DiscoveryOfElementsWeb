@@ -18,8 +18,8 @@ const g = /const ORDER_GOLD = (\[[^\]]*\])/.exec(src);
 const GOLD = g ? eval(g[1]) : null;
 if (!GOLD) { console.log("goals.js に ORDER_GOLD が見つかりません"); process.exit(1); }
 
-// 「手頃で強い」の基準(月益): 第1〜2期は 60G、第3〜4期は 300G
-const MIN_PROFIT = { 1: 60, 2: 60, 3: 300, 4: 300 };
+// 「手頃で強い」の基準(月益): 第1〜2期は 60G、第3〜4期は 200G(第3〜4期の最初の工場は、回収 約5か月に、そろえてある)
+const MIN_PROFIT = { 1: 60, 2: 60, 3: 200, 4: 200 };
 console.log("時代 | 依頼の数 | 1件の報酬 | 依頼の合計 | 最初の手頃で強い工場 (建設費 / 月益) | 建てるのに必要な依頼 (開始資金 " + D.GOLD_START + "G 込み)");
 let warn = 0;
 for (const era of [1, 2, 3, 4]) {
