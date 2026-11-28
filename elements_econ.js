@@ -145,7 +145,13 @@
         // 特許: 収入に対して、取得費が安いものから
         for (let k = 0; k < 10 && Object.keys(patents).length < _D.LAB_LV[lab].patents; k++) {
           let best = null;
-          for (const id of ids) { if (patents[id]) continue; const c = E.patentCost(id, ctx), r = E.royalty(id, Object.assign({}, ctx, { patent: () => true })); if (c * 2 <= gold && r > 0 && (!best || r / c > best.v)) best = { id, c, v: r / c }; }
+          for (const id of ids) {
+            if (patents[id]) continue;
+            const c = E.patentCost(id, ctx), pc = Object.assign({}, ctx, { patent: (x) => x === id || ctx.patent(x) }), r = E.royalty(id, pc);
+            // 自社の工場があれば、売値+15% の分の増益も、数える(使用料だけでは、特許の価値を、低く見積もってしまう)
+            const bonus = built[id] ? E.plan(id, built[id], pc).profit - E.plan(id, built[id], ctx).profit : 0, gain = r + bonus;
+            if (c * 2 <= gold && gain > 0 && (!best || gain / c > best.v)) best = { id, c, v: gain / c };
+          }
           if (!best) break;
           gold -= best.c; patents[best.id] = 1;
         }

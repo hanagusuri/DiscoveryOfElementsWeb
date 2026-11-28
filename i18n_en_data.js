@@ -76,7 +76,7 @@ I18N.add({
   "工房": "Workshop", "工場": "Factory", "大工場": "Large factory",
   "未加入": "Not insured", "火災保険": "Fire insurance", "総合保険": "General insurance", "全災害保険": "All-disaster insurance",
   "小さな倉庫": "Small warehouse", "大きな倉庫": "Large warehouse", "戦略備蓄": "Strategic stockpile",
-  "毎月、需要×単価の10%のライセンス収入。自社の売値も+15%。取得費は、収入の約1年分。": "Monthly license income of 10% of demand × unit price. Your own selling price is also +15%. The acquisition cost is about a year of income.",
+  "毎月、需要×単価の30%のライセンス収入。自社の売値も+20%。取得費は、収入の約1年分。": "Monthly license income of 30% of demand × unit price. Your own selling price is also +20%. The acquisition cost is about a year of income.",
   "助手": "Assistant", "毎月、知識ポイント+1。実験の下ごしらえをしてくれる。": "Monthly knowledge +1. Prepares experiments for you.",
   "技師": "Engineer", "工場の生産量+10%、歩留まり+3%(1人あたり)。": "Factory output +10% and yield +3% (per person).",
   "営業担当": "Sales rep", "販売価格+5%(1人あたり)。": "Selling price +5% (per person).",
