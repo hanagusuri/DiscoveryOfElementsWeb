@@ -50,3 +50,14 @@ I18N.add({
   "無名の寄付者": "Anonymous donor", "地域の篤志家": "Local benefactor", "科学の後援者": "Patron of science", "世界的な財団": "World-class foundation", "文明の支柱": "Pillar of civilization", "歴史に名を残す篤志家": "Benefactor remembered in history",
   "<p class=\"lead\"><small>最初の事業: {0} {1}(費用 {2}G)</small></p>": "<p class=\"lead\"><small>First project: {0} {1} (cost {2}G)</small></p>",
 });
+// ---- 学術の殿堂(知識の使い道) ----
+I18N.add({
+  "見習い学徒": "Apprentice scholar", "学士": "Bachelor", "修士": "Master", "博士": "Doctor", "教授": "Professor", "碩学": "Great scholar", "賢者": "Sage", "大賢者": "Grand sage", "知の巨人": "Giant of knowledge", "歴史に名を残す学者": "Scholar remembered in history", "知の頂 第{0}位": "Summit of knowledge, rank {0}",
+  "ヒントの費用 −{0}": "Hint cost −{0}", "新しい発見ごとの知識 +{0}": "Knowledge per new discovery +{0}", "依頼の知識 +{0}": "Knowledge from orders +{0}",
+  "称号のみ(特典は、使い切った)": "Title only (the perks have run out)",
+  "知識が足りない": "Not enough Knowledge",
+  "学術の殿堂で、「": "In the Hall of Learning, became “", "」になった。": "”.",
+  "🎓 学術の殿堂: 「{0}」に昇格した(知識 -{1})": "🎓 Hall of Learning: promoted to “{0}” (Knowledge −{1})",
+  "<h3 class='sec'>🎓 学術の殿堂</h3><p class=\"lead\">知識があまったときの、使い道です。知識を払って、ランクを上げます。ランクが上がると、ささやかな特典が付き(ヒントの費用、新しい発見や依頼で得る知識)、特典を使い切ったあとも、称号が上がり続けます。</p><div class=\"tech\"><h3><span>{0}</span><span>{1}pt</span></h3><p>次のランク「{2}」: {3}</p><button data-hall=\"1\" class=\"{4}\">{5}</button></div>": "<h3 class='sec'>🎓 Hall of Learning</h3><p class=\"lead\">A use for surplus Knowledge. Pay Knowledge to raise your rank. Each rank brings a modest perk (hint cost, Knowledge from new discoveries and orders), and even after the perks run out, your title keeps rising.</p><div class=\"tech\"><h3><span>{0}</span><span>{1}pt</span></h3><p>Next rank “{2}”: {3}</p><button data-hall=\"1\" class=\"{4}\">{5}</button></div>",
+  "いまのランク: ": "Current rank: ", "まだ、ない": "none yet", "昇格する": "Promote",
+});

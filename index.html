@@ -11,56 +11,13 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script src="i18n.js"></script>
-<script src="i18n_en_base.js"></script>
-<script src="i18n_en_game.js"></script>
-<script src="i18n_en_chem.js"></script>
-<script src="i18n_en_dyn.js"></script>
-<script src="i18n_en_study.js"></script>
-<script src="i18n_en_industry.js"></script>
-<script src="i18n_en_static.js"></script>
-<script src="i18n_en_notes.js"></script>
-<script src="i18n_en_items1.js"></script>
-<script src="i18n_en_items2.js"></script>
-<script src="i18n_en_items3.js"></script>
-<script src="i18n_en_items4.js"></script>
-<script src="i18n_en_items5.js"></script>
-<script src="i18n_en_recipes1.js"></script>
-<script src="i18n_en_recipes2.js"></script>
-<script src="i18n_en_recipes3.js"></script>
-<script src="i18n_en_techs.js"></script>
-<script src="i18n_en_data.js"></script>
-<script src="i18n_en_data2.js"></script>
-<script src="i18n_en_goals.js"></script>
-<script src="i18n_en_tutorial.js"></script>
-<script src="i18n_en_motive.js"></script>
-<script src="i18n_en_motive2.js"></script>
-<script src="i18n_en_motive3.js"></script>
-<script src="i18n_en_motive4.js"></script>
-<script src="i18n_en_why1.js"></script>
-<script src="i18n_en_why2.js"></script>
-<script src="i18n_en_why3.js"></script>
-<script src="i18n_en_why4.js"></script>
-<script src="i18n_en_why5.js"></script>
-<script src="i18n_en_uses1.js"></script>
-<script src="i18n_en_uses2.js"></script>
-<script src="i18n_en_uses3.js"></script>
-<script src="i18n_en_myths1.js"></script>
-<script src="i18n_en_myths2.js"></script>
-<script src="i18n_en_replays1.js"></script>
-<script src="i18n_en_replays2.js"></script>
-<script src="i18n_en_people.js"></script>
-<script src="i18n_en_episodes1.js"></script>
-<script src="i18n_en_episodes2.js"></script>
-<script src="i18n_en_erauses.js"></script>
-<script src="i18n_en_econ2.js"></script>
-<script src="i18n_en_tables1.js"></script>
-<script src="i18n_en_tables2.js"></script>
-<script src="i18n_en_tables3.js"></script>
-<script src="i18n_en_replayui1.js"></script>
-<script src="i18n_en_replayui2.js"></script>
-<script src="i18n_en_replayui3.js"></script>
-<script src="i18n_en_replayui4.js"></script>
-<script src="i18n_en_observe.js"></script>
+<script>
+// 英語の辞書(約750KB・50ファイル)は、言語が英語のときだけ、読み込む(日本語では、読み込まない)。順序は、これまでと同じ。
+(function () {
+  var EN = ["i18n_en_base.js", "i18n_en_game.js", "i18n_en_chem.js", "i18n_en_dyn.js", "i18n_en_study.js", "i18n_en_industry.js", "i18n_en_static.js", "i18n_en_notes.js", "i18n_en_items1.js", "i18n_en_items2.js", "i18n_en_items3.js", "i18n_en_items4.js", "i18n_en_items5.js", "i18n_en_recipes1.js", "i18n_en_recipes2.js", "i18n_en_recipes3.js", "i18n_en_techs.js", "i18n_en_data.js", "i18n_en_data2.js", "i18n_en_goals.js", "i18n_en_tutorial.js", "i18n_en_motive.js", "i18n_en_motive2.js", "i18n_en_motive3.js", "i18n_en_motive4.js", "i18n_en_why1.js", "i18n_en_why2.js", "i18n_en_why3.js", "i18n_en_why4.js", "i18n_en_why5.js", "i18n_en_uses1.js", "i18n_en_uses2.js", "i18n_en_uses3.js", "i18n_en_myths1.js", "i18n_en_myths2.js", "i18n_en_replays1.js", "i18n_en_replays2.js", "i18n_en_people.js", "i18n_en_episodes1.js", "i18n_en_episodes2.js", "i18n_en_erauses.js", "i18n_en_econ2.js", "i18n_en_tables1.js", "i18n_en_tables2.js", "i18n_en_tables3.js", "i18n_en_replayui1.js", "i18n_en_replayui2.js", "i18n_en_replayui3.js", "i18n_en_replayui4.js", "i18n_en_observe.js"];
+  if (window.I18N && I18N.lang === "en") EN.forEach(function (f) { document.write('<script src="' + f + '"><\/script>'); });
+})();
+</script>
 </head>
 <body>
 <header id="top">

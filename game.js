@@ -11,7 +11,27 @@
   const keyOf = (ids) => [...ids].sort().join("+");
   const recipes = RECIPE_ROWS.map(([inp, out, text, cond, ratio, miss, repeat, equip, elec]) => ({ inp, out, text, cond, ratio, miss, repeat, equip, elec, key: keyOf(inp) }));
   const recipeByKey = Object.fromEntries(recipes.map((r) => [r.key, r]));
-  const ptOf = (id) => PT_BY_TYPE[items[id].type];
+  const ptOf = (id) => PT_BY_TYPE[items[id].type] + hallPerk("disc");
+  // ---- 学術の殿堂(知識の使い道) ----
+  function hallPerk(k) { const H = DATA.HALL; return H ? H.perks.slice(0, S.rank || 0).filter((p) => p[0] === k).reduce((a, p) => a + p[1], 0) : 0; }
+  const hintCost = () => Math.max(1, HINT_COST - hallPerk("hint"));
+  const hallCost = () => Math.round(DATA.HALL.base * Math.pow(DATA.HALL.growth, S.rank || 0));
+  const hallTitle = (r) => { const H = DATA.HALL; return r < H.titles.length ? $t(H.titles[r]) : $t(H.generic, [r + 1]); };
+  const PERK_TEXT = { hint: "ヒントの費用 −{0}", disc: "新しい発見ごとの知識 +{0}", order: "依頼の知識 +{0}" };
+  const hallOpen = () => !!DATA.HALL && (S.cheat || (S.maxEra || 1) >= DATA.HALL.minEra);
+  function hallBuy() {
+    if (!hallOpen()) return;
+    const c = hallCost(); if (S.pt < c) { toast($t("知識が足りない")); return; }
+    S.pt -= c; S.rank = (S.rank || 0) + 1;
+    if (window.JOURNAL) JOURNAL.add(S, { t: "industry", text: $t("学術の殿堂で、「") + hallTitle(S.rank - 1) + $t("」になった。") });
+    say($t(`🎓 学術の殿堂: 「{0}」に昇格した(知識 -{1})`, [hallTitle(S.rank - 1), c])); save(); render();
+  }
+  function hallHtml() {
+    if (!hallOpen()) return "";
+    const H = DATA.HALL, r = S.rank || 0, c = hallCost(), p = H.perks[r];
+    const perk = p ? $t(PERK_TEXT[p[0]], [p[1]]) : $t("称号のみ(特典は、使い切った)");
+    return $t(`<h3 class='sec'>🎓 学術の殿堂</h3><p class="lead">知識があまったときの、使い道です。知識を払って、ランクを上げます。ランクが上がると、ささやかな特典が付き(ヒントの費用、新しい発見や依頼で得る知識)、特典を使い切ったあとも、称号が上がり続けます。</p><div class="tech"><h3><span>{0}</span><span>{1}pt</span></h3><p>次のランク「{2}」: {3}</p><button data-hall="1" class="{4}">{5}</button></div>`, [$t("いまのランク: ") + (r ? hallTitle(r - 1) : $t("まだ、ない")), c, hallTitle(r), perk, S.pt >= c ? "primary" : "", $t("昇格する")]);
+  }
 
   // ---- 状態 ----
   const fresh = () => ({ have: [...START_ITEMS], techs: [], pt: 0, how: {}, seen: [...START_ITEMS], log: [$t("火と水を選んで「実験する」を押してみよう。")], maxEra: 1, cheat: false, prog: {}, acc: {}, injured: 0, safeDone: {}, phase: {}, states: {}, still: null, cellsBuilt: {}, goal: null, clues: [], orders: {} });
@@ -700,7 +720,8 @@
       return (i ? '<span class="plus">+</span>' : "") + `<div class="slot ${id ? "filled" : ""}">${body}</div>`;
     }).join("");
     $("btnRun").disabled = busy || slots.length === 0;
-    $("btnHint").disabled = busy || S.pt < HINT_COST;
+    $("btnHint").disabled = busy || S.pt < hintCost();
+    { const sm = $("btnHint").querySelector && $("btnHint").querySelector("small"); if (sm) sm.textContent = "-" + hintCost(); }
     $("btnHint").classList.toggle("goalon", !!(S.goal && !has(S.goal)));
     $("log").innerHTML = S.log.map((l) => `<p>${l}</p>`).join("");
 
@@ -740,7 +761,7 @@
     });
     const rpNeed = TECHS.filter((t) => !S.techs.includes(t.id) && t.req.some((r) => !has(r) && DATA.REPLAY_GRANTS && Object.values(DATA.REPLAY_GRANTS).includes(r)) && t.req.every((r) => has(r) || Object.values(DATA.REPLAY_GRANTS || {}).includes(r)));
     const rpHint = rpNeed.length ? $t(`<p class="lead">🔬 化学タブの「追体験」で得る知識が必要な研究: {0}</p>`, [rpNeed.map((t) => $t(`「{0}」({1})`, [t.name, t.req.filter((r) => !has(r)).map((r) => items[r].name).join($t("・"))])).join($t("、"))]) : "";
-    $("techList").innerHTML = rpHint + renderEquip() + $t("<h3 class='sec'>研究</h3>") + rows.join("") + (hidden ? $t(`<p class="lead">🔒 まだ見えていない技術があと {0} 個。新しい発見が道を拓く。</p>`, [hidden]) : $t(`<p class="lead">すべての技術を開放した!</p>`));
+    $("techList").innerHTML = rpHint + renderEquip() + $t("<h3 class='sec'>研究</h3>") + rows.join("") + (hidden ? $t(`<p class="lead">🔒 まだ見えていない技術があと {0} 個。新しい発見が道を拓く。</p>`, [hidden]) : $t(`<p class="lead">すべての技術を開放した!</p>`)) + hallHtml();
   }
 
   // 入手方法(チート用): 実験レシピ or 技術
@@ -1071,7 +1092,7 @@
     return $t("別の実験で作る物質");
   }
   function hint() {
-    if (S.pt < HINT_COST) return;
+    if (S.pt < hintCost()) return;
     const nm = (i) => items[i].emoji + items[i].name;
     let gp = S.goal && !has(S.goal) ? goalPlan(S.goal) : null; // 目標があれば、その道筋の上のヒントだけを出す
     let cands = collect(gp);
@@ -1079,7 +1100,7 @@
     if (!cands.length) { say($t("今は、思いつく手がかりがない。「技術」から新しい探索を進めたり、手持ちの素材を観察してみよう。")); renderLab(); return; }
     const tier = Math.min(...cands.map((c) => c.tier)), pool = cands.filter((c) => c.tier === tier);
     const c = pool[Math.floor(Math.random() * pool.length)];
-    S.pt -= HINT_COST;
+    S.pt -= hintCost();
     say(gp ? c.text.replace($t("ヒント: "), $t("🎯目標のヒント: ")) + (gp.depth ? $t(" (目標には、まだ手前の段階が必要なようだ)") : $t(" (目標は、もうすぐだ)")) : c.text);
     save(); render();
     function collect(gp) {
@@ -1145,7 +1166,7 @@
 
   // ---- イベント ----
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-id],[data-slot],[data-amt],[data-f],[data-tab],[data-tech],[data-techg],[data-temp],[data-seal],[data-grind],[data-proc],[data-cool],[data-press],[data-dial],[data-still],[data-esrc],[data-evolt],[data-eel],[data-msub],[data-mol],[data-molback],[data-el]");
+    const t = e.target.closest("[data-hall],[data-id],[data-slot],[data-amt],[data-f],[data-tab],[data-tech],[data-techg],[data-temp],[data-seal],[data-grind],[data-proc],[data-cool],[data-press],[data-dial],[data-still],[data-esrc],[data-evolt],[data-eel],[data-msub],[data-mol],[data-molback],[data-el]");
     if (t) {
       if (t.dataset.amt) { if (busy) return; const [i, dlt] = t.dataset.amt.split(":").map(Number); if (dlt < 0 && amts[i] <= 1) { slots.splice(i, 1); amts.splice(i, 1); } else amts[i] = Math.min(MAX_AMT, amts[i] + dlt); renderLab(); }
       else if (t.dataset.id) addSlot(t.dataset.id);
@@ -1153,6 +1174,7 @@
       else if (t.dataset.f) { if (chipNoClick) return; filter = t.dataset.f; renderLab(); scrollToInv(); }
       else if (t.dataset.tech) buyTech(t.dataset.tech);
       else if (t.dataset.techg) buyTech(t.dataset.techg, true);
+      else if (t.dataset.hall) hallBuy();
       else if (t.dataset.temp) { const l = +t.dataset.temp; if (busy) return; if (tempUnlocked(l)) { temp = l; renderCond(); } else toast($t("今の設備では、この温度は出せない")); }
       else if (t.dataset.seal) { if (busy) return; if (sealUnlocked()) { sealed = !sealed; renderCond(); } else toast($t("空気を断つには、まず容器が必要だ")); }
       else if (t.dataset.msub !== undefined) { molSub = +t.dataset.msub; molSel = null; renderMol(); }
@@ -1207,7 +1229,7 @@
     }, 60);
   }
   function setGoal(id) { S.goal = id || null; save(); render(); }
-  window.EOD = { go, S: () => S, recipes, recipeBlocks, ambient, PH, recipeByKey, currentEra, goalPlan, setGoal, TYPE_LABEL, kindOfOut, has, items, order, ptOf, grantConcept, save, render, toast, say, DATA, MolViz, showCard };
+  window.EOD = { go, S: () => S, recipes, recipeBlocks, ambient, PH, hallPerk, hallBuy, hintCost, recipeByKey, currentEra, goalPlan, setGoal, TYPE_LABEL, kindOfOut, has, items, order, ptOf, grantConcept, save, render, toast, say, DATA, MolViz, showCard };
   if (window.EODX) EODX.init(window.EOD);
   render();
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});

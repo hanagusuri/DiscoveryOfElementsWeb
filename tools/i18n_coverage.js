@@ -6,6 +6,8 @@ const fs = require("fs"), vm = require("vm"), path = require("path");
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
+// 英語の辞書は、index.html の読み込み用の小さなスクリプト(var EN = [...])で、英語のときだけ、読み込まれる。ここでは、i18n.js の直後に、順序どおり、入れる。
+{ const m = /var EN = (\[[^\]]*\])/.exec(html); if (m) scripts.splice(scripts.indexOf("i18n.js") + 1, 0, ...JSON.parse(m[1])); }
 // データと辞書だけ(画面のファイルは除く)
 const UI = new Set(["molviz.js", "fx.js", "chemui.js", "dynui.js", "historyui.js", "replayui.js", "notebookui.js", "studyui.js", "game.js", "industry.js"]);
 const ctx = { navigator: { language: "en" }, document: { documentElement: {} }, localStorage: { getItem() { return null; } }, location: {}, console };

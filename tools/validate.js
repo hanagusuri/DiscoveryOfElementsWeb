@@ -218,3 +218,14 @@ console.log("OK: すべてのアイテムに到達可能");
   const rows = {}; D.RECIPE_ROWS.forEach((r) => { rows[[...r[0]].sort().join("+")] = r; });
   Object.entries(D.EXTRACTS).forEach(([k, e]) => { const r = rows[k]; if (!r) errs.push("抽出のレシピなし: " + k); else { if (!r[1].includes(e.out)) errs.push("抽出の産物が、違う: " + k); if (!r[0].includes(e.from)) errs.push("抽出の、もとの材料が、レシピにない: " + k); } if (!ids.has(e.out) || !ids.has(e.from)) errs.push("抽出のID: " + k); });
   console.log(errs.length ? "抽出・精製の表の不正: " + errs.join(" ") : "OK: 抽出・精製・分離のレシピ(" + Object.keys(D.EXTRACTS).length + "件)"); if (errs.length) process.exitCode = 1; }
+// 英語の辞書(i18n_en_*.js)が、index.html の読み込みの一覧(var EN = [...])に、すべて、載っているか(載せ忘れると、英語で、訳が出ない)
+{
+  const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8"), m = /var EN = (\[[^\]]*\])/.exec(html);
+  const listed = new Set(m ? JSON.parse(m[1]) : []);
+  const only = new Set(["i18n_en_lab3d.js"]); // lab3d.html だけが読み込む
+  const missing = fs.readdirSync(root).filter((f) => /^i18n_en_.*\.js$/.test(f) && !listed.has(f) && !only.has(f));
+  const stale = [...listed].filter((f) => !fs.existsSync(path.join(root, f)));
+  console.log(missing.length || stale.length ? "英語の辞書の読み込みの一覧が、不正: 載っていない " + missing.join(" ") + " / ファイルがない " + stale.join(" ") : "OK: 英語の辞書 " + listed.size + " 本が、すべて、読み込みの一覧に載っている");
+  if (missing.length || stale.length) process.exitCode = 1;
+}

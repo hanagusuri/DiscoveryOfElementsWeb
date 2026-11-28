@@ -52,7 +52,7 @@
   // 依頼の報酬(資金): 時代ごとの「最初の手頃で強い工場」(第1〜2期 約360G・第3期 約980G・第4期 約1150〜1350G)を、
   // 3件前後の依頼で、建てられる額にそろえる。確かめ方: node tools/econ_orders.js
   const ORDER_GOLD = [0, 40, 150, 400, 500]; // [未使用, 第1期, 第2期, 第3期, 第4期]
-  const rewardOf = (o) => { const era = Math.min(4, Math.max(1, items[o.want].era || 1)); return { pt: 2 + era, gold: ORDER_GOLD[era] }; };
+  const rewardOf = (o) => { const era = Math.min(4, Math.max(1, items[o.want].era || 1)); return { pt: 2 + era + (E.hallPerk ? E.hallPerk("order") : 0), gold: ORDER_GOLD[era] }; };
 
   // ---- 未発見の「シルエット」: 今の手持ちで、見通せる範囲の未発見アイテム ----
   const src = {}; // id -> {rec:[recipe]}

@@ -53,7 +53,7 @@
   D.TEMPS.forEach((t) => { if (t) { t.name = I.tr(t.name); t.c = I.tr(t.c); } });
 
   // データの表: 値の文字列を、辞書で置き換える(キー名・数値・記号は、そのまま)。ロジックに使う語を含む表は、ここに入れない
-  const TABLES = ["HAZ_KINDS", "COOL_NAME", "EQUIP_LINES", "EQUIP_WHY", "BONDS", "SOURCES", "ELECTRODE_LABEL", "SPECIES", "LAB_LV", "PLANT_LV", "INSURANCE", "STOCK", "PATENT", "STAFF", "SECTORS", "EVENTS", "MEMBERS", "IND_TECHS", "KNOW_FX", "DIST", "FAMILIES", "EQUILIBRIA", "KINETICS", "SOLUB", "GAS_SOL", "WEAK_ACIDS", "DECAY", "IONIZE", "ION_INFO", "SOLUBILITY", "EQUATIONS", "YIELDS", "MOLS", "EXTRACTS", "REPLAY", "FORMULAS", "PROJECTS"];
+  const TABLES = ["HAZ_KINDS", "COOL_NAME", "EQUIP_LINES", "EQUIP_WHY", "BONDS", "SOURCES", "ELECTRODE_LABEL", "SPECIES", "LAB_LV", "PLANT_LV", "INSURANCE", "STOCK", "PATENT", "STAFF", "SECTORS", "EVENTS", "MEMBERS", "IND_TECHS", "KNOW_FX", "DIST", "FAMILIES", "EQUILIBRIA", "KINETICS", "SOLUB", "GAS_SOL", "WEAK_ACIDS", "DECAY", "IONIZE", "ION_INFO", "SOLUBILITY", "EQUATIONS", "YIELDS", "MOLS", "EXTRACTS", "REPLAY", "FORMULAS", "PROJECTS", "HALL", "FUND"];
   const seen = new Set();
   const walkT = (v) => {
     if (!v || typeof v !== "object" || seen.has(v)) return; seen.add(v);
