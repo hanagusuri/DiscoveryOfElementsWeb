@@ -32,6 +32,7 @@ for (const era of [1, 2, 3, 4]) {
   const need = first ? Math.max(0, Math.ceil((first.cost - have) / per)) : "-";
   const flag = first && (need > 4 || need < 1 && era > 1) ? "  ← 要調整" : "";
   if (flag) warn++;
-  console.log(`第${era}期 | ${String(orders).padStart(2)}件 | ${String(per).padStart(4)}G | ${String(per * orders).padStart(5)}G | ${first ? IT[first.id] + " " + Math.round(first.cost) + "G / " + Math.round(first.profit) + "G" : "なし"} | ${need}件${flag}`);
+  const pbk = first ? (first.cost / first.profit).toFixed(1) + "か月" : "-";
+  console.log(`第${era}期 | ${String(orders).padStart(2)}件 | ${String(per).padStart(4)}G | ${String(per * orders).padStart(5)}G | ${first ? IT[first.id] + " " + Math.round(first.cost) + "G / " + Math.round(first.profit) + "G(回収 " + pbk + ")" : "なし"} | ${need}件${flag}`);
 }
 console.log(warn ? "\n要調整が " + warn + " 件あります。ORDER_GOLD(goals.js)を見直してください。" : "\nOK: どの時代も、最初の手頃で強い工場を、4件以内の依頼で建てられます。");
