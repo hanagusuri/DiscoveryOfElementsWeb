@@ -28,7 +28,8 @@
 - 歴史の人物(PEOPLE: `i18n_en_people.js`、キー=データの `key`。`key` は由来の名前との照合に使う日本語なので、訳さない)と、化学史の出来事(EPISODES: `i18n_en_episodes1〜2.js`)も、英訳済み。`node tools/i18n_coverage.js` の PEOPLE に残る数字は、この `key`(照合用の日本語)で、未訳ではない。
 - アイテムの由来(ITEM_ROWS の年代・出典)は、`i18n_en_notes.js` の語の辞書と、年代の書式(「1803年 ドルトン」→ 1803, Dalton / 「19世紀後半」→ late 19th century)で、全件、英語になる(データは日本語のまま、表示のときに `I18N.note()` で訳す)。`tools/i18n_coverage.js` も、訳したあとの文で数える。
 - 時代別の用途(ERA_USES: `i18n_en_erauses.js`、アイテムid → [第1期, 第2期, 第3期, 第4期]。無い期は null)も、英訳済み。
-- 未訳(日本語のまま): 分子や平衡などの小さな表(FAMILIES・YIELDS・EXTRACTS・MOLS・EQUILIBRIA など)・管理画面(admin)。残りは `node tools/i18n_coverage.js` で表ごとに数え、`--list 表の名前` で一覧できる。
+- 化学の小さな表(FAMILIES・YIELDS・EXTRACTS・MOLS・EQUILIBRIA・EQUATIONS・KINETICS・SOLUB・GAS_SOL・WEAK_ACIDS・DECAY・IONIZE・ION_INFO・SOLUBILITY・REPLAY・FORMULAS)は、`i18n_en_tables1〜3.js`(日本語の原文をキーにした辞書)で、英訳済み。`i18n_apply.js` の `TABLES` に載せた表は、値の文字列を、この辞書で置き換える(辞書に無い文字列、数値、記号は、そのまま)。ロジックに使う語を含む表(`FLAME` の色名、`EXTRACT_VERB` のキー、`PEOPLE` の `key`)は、載せない。
+- 未訳(日本語のまま): 管理画面(admin)。データの表は、上のロジック用の語を除いて、すべて英訳済み(`node tools/i18n_coverage.js` の残りは、`PEOPLE` の `key`・`FLAME`・`EXTRACT_VERB`)。画面の文言($t で包んでいないもの)は、この数え方に入らないので、英語で遊びながら、ブラウザのコンソールで `I18N.miss` を見る
 
 ## 手がかりと目標(迷わせないための仕組み)
 - 惜しい判定(`game.js` の `nearMiss`): 実験が空振りでも、「今の手持ちと設備で実現できる未発見の反応」に近いときだけ、兆しを返す(1つ違う/余計/あと1つ)。兆しは、図鑑ではなく実験室の「🔍 手がかり」に残り、作れたら消える。

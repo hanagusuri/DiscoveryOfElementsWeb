@@ -120,7 +120,7 @@
     flame: {
       icon: "🌈", name: "炎色反応", need: () => (has("bunsen") ? "bunsen" : null), lock: "bunsen",
       run(id) { const P = lead(id), ion = FLAME_ION[id] || (P.cat || []).find((i) => FLAME[i]); return ion && FLAME[ion] ? "f:" + FLAME[ion] : "f:none"; },
-      text(c) { const k = c.slice(2); return k === "none" ? $t("炎に、特別な色は、つかなかった。") : $t("炎が、{0}に染まった。", [$t(k)]); },
+      text(c) { const k = c.slice(2); return k === "none" ? $t("炎に、特別な色は、つかなかった。") : $t("炎が、{0}に染まった。", [$t(k).toLowerCase()]); },
       group: (c) => (c === "f:none" ? null : "🌈 炎が" + c.slice(2)),
       raw: true,
     },
