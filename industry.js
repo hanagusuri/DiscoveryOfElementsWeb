@@ -118,7 +118,7 @@
     rep.prem = Math.round(base * D.INSURANCE[s.insure].rate * (1 - Math.min(0.9, fx("premium") + mfx("premium"))));
     rep.stk = D.STOCK[s.stock].up;
     rep.roy = 0; Object.keys(s.patents).forEach((id) => { const r_ = D.ECON.royalty(id, c); rep.roy += r_; rep.lines.push({ id, note: $t("特許のライセンス収入"), profit: r_ }); });
-    rep.rev += rep.roy; rep.pt += lab().ptm;
+    rep.rev += rep.roy; rep.pt += lab().ptm + (s.proj || 0) * ((D.PROJECTS || {}).ptmEach || 0);
     const pre = rep.rev - rep.cost - rep.up - rep.sal - rep.ovh - rep.dis - rep.prem - rep.stk;
     rep.tax = D.ECON.tax ? D.ECON.tax(pre) : 0; // 法人税(累進)
     const net = pre - rep.tax;
@@ -201,6 +201,41 @@
     if (!canPay(c.gold) || S().pt < c.pt) { E.toast($t("資金か知識が足りない")); return; }
     pay(c.gold); S().pt -= c.pt; s.improve[id] = lv + 1; E.say("⚙️ " + nm(id) + $t("の工程を改良した(Lv") + (lv + 1) + ")"); E.save(); E.render();
   }
+  // ---- 大型プロジェクト(使い道が尽きたあとの、際限のない使い道) ----
+  const projN = () => st().proj || 0;
+  const projCost = (k) => Math.round(D.PROJECTS.base * Math.pow(D.PROJECTS.growth, k));
+  const projGain = (k) => D.PROJECTS.ptBase + D.PROJECTS.ptStep * (k + 1);
+  const projInfo = (k) => { const P = D.PROJECTS, n = P.names[k]; return n ? { emoji: n[0], name: n[1], desc: n[2] } : { emoji: P.generic[0], name: $t(P.generic[1], [k + 1]), desc: P.generic[2] }; };
+  const projOpen = () => (S().maxEra || 1) >= D.PROJECTS.minEra && st().lab >= D.PROJECTS.minLab;
+  function projBuy() {
+    const s = st(), k = projN(); if (easy() || !projOpen()) return;
+    const c = projCost(k); if (!canPay(c)) { E.toast($t("資金が足りない")); return; }
+    const I = projInfo(k), g = projGain(k);
+    pay(c); s.proj = k + 1; S().pt += g;
+    if (window.JOURNAL) JOURNAL.add(S(), { t: "industry", text: I.emoji + I.name + $t("を、成し遂げた。") });
+    E.say(I.emoji + " " + $t(`大型プロジェクト「{0}」を成し遂げた(知識 +{1}、毎月の知識 +{2})`, [I.name, g, D.PROJECTS.ptmEach])); E.save(); E.render();
+  }
+  function projects() {
+    const k = projN(), I = projInfo(k), c = projCost(k), P = D.PROJECTS;
+    let h = $t(`<h3 class="sec">🌍 大型プロジェクト</h3><p class="lead">使い道が尽きても、挑める、世界規模の事業です。順番に1つずつ挑み、費用は、1つ成し遂げるごとに、{0}倍になります。報いは、知識(その場で、そして、毎月 +{1})で、月収は増えません。</p>`, [P.growth, P.ptmEach]);
+    if (k) h += `<p class="lead">${$t("成し遂げた事業")}: ${Array.from({ length: Math.min(k, 12) }, (_, i) => projInfo(i).emoji).join("")}${k > 12 ? " …" : ""} (${k})</p>`;
+    if (easy()) return h + $t(`<p class="lead"><small class="warn">イージーでは、資金が無尽蔵なので、挑めません(ノーマルのみ)。</small></p>`);
+    if (!projOpen()) return h + $t(`<p class="lead"><small class="warn">第{0}期で、研究所を第{1}段階まで拡張すると、挑めます。</small></p>`, [P.minEra, P.minLab]);
+    return h + $t(`<div class="cx"><div class="e">{0}</div><div><h4>{1} <small>{2}</small></h4><p>{3}</p><p>費用 <b>{4}G</b> ／ 報い: 知識 +{5}、毎月の知識 +{6}</p><button class="{7}" data-ind="proj">{8}</button></div></div>`, [I.emoji, I.name, $t("第{0}の事業", [k + 1]), I.desc, fmt(c), projGain(k), P.ptmEach, canPay(c) ? "primary" : "", $t("挑む")]);
+  }
+  // 税と管理費のしくみの説明(概要の画面)
+  function taxCard() {
+    const s = st(), rep = s.report, T = D.TAX || [], n = Object.keys(s.plants).length, O = D.OVH || {};
+    const pre = rep ? Math.max(0, (rep.net || 0) + (rep.tax || 0)) : 0;
+    let h = $t(`<div class="why"><b>💴 税と管理費のしくみ</b><p>月の決算で、利益(収入から、原料費・維持費・人件費・管理費・保険料などを引いた額)に、<b>法人税</b>がかかります。利益が大きいほど、税率が上がる(累進)ので、大きな事業ほど、手元に残る割合は、小さくなります。</p>`);
+    let prev = 0; const rows = [];
+    T.forEach(([lim, r]) => { const last = lim >= 1e11, on = pre > prev && (last || pre <= lim); rows.push(`<tr class="${on ? "on" : ""}"><td>${last ? $t("{0}G を超える分", [fmt(prev)]) : $t("{0}G まで", [fmt(lim)])}</td><td>${Math.round(r * 100)}%</td></tr>`); prev = lim; });
+    h += `<table class="taxtb"><tr><th>${$t("月の利益のうち")}</th><th>${$t("税率")}</th></tr>${rows.join("")}</table>`;
+    if (rep) h += $t(`<p>前月は、税引き前の利益 <b>{0}G</b> に対して、法人税 <b>{1}G</b>(実質 {2}%)。手元に残ったのは <b>{3}G</b> でした。</p>`, [fmt(pre), fmt(rep.tax || 0), pre ? Math.round((rep.tax || 0) / pre * 100) : 0, fmt(rep.net || 0)]);
+    h += $t(`<p>管理費は、工場の数が増えるほど、増えます。<b>{0}か所</b>を超えると、急に重くなります。(いまの工場: {1}か所、管理費の目安 月 {2}G)</p>`, [(O.tail || {}).n || 15, n, fmt(D.ECON.overhead(n, ctx()))]);
+    h += $t(`<p class="lead"><small>税は、「ノーマル」の資金にだけ、反映されます。</small></p></div>`);
+    return h;
+  }
   function wait(days) { advance(days); E.save(); E.render(); }
 
   // ---- 画面 ----
@@ -218,7 +253,7 @@
         (rep.event ? `<p>📰 ${rep.event}</p>` : "") + ((rep.events || []).map((t) => `<p>📰 ${t}</p>`).join("")) +
         (rep.lines.length ? `<ul>${rep.lines.map((l) => `<li>${items[l.id].emoji}${nm(l.id)}: ${l.note} (${l.profit >= 0 ? "+" : ""}${fmt(l.profit)}G)</li>`).join("")}</ul>` : "") + `</div>`;
     }
-    return h;
+    return h + taxCard();
   }
   function market() {
     const have = S().have.filter((id) => D.sellable(id));
@@ -264,7 +299,7 @@
       const c = D.ECON.patentCost(id, ctx()), full = Object.keys(s.patents).length >= patentLimit();
       return $t(`<div class="cx"><div class="e">{0}</div><div><h4>{1} <small>{2}</small></h4><p>ライセンス収入 見込 月 {3}G</p>{4}</div></div>`, [items[id].emoji, nm(id), D.SECTORS[D.marketOf(id).sec].name, fmt(D.ECON.royalty(id, Object.assign(ctx(), { patent: () => true }))), full ? $t('<small class="warn">特許の枠がいっぱい(研究所を拡張)</small>') : $t(`<button class="{0}" data-ind="patent" data-rid="{1}">特許を取得 ({2})</button>`, [canPay(c) ? "primary" : "", id, easy() ? $t("無料") : fmt(c) + "G"])]);
     }).join("");
-    return h;
+    return h + projects();
   }
   // ---- 研究員(専門分野)と、備え ----
   function memberHire(id) {
@@ -340,6 +375,7 @@
     else if (a === "lab") labUp();
     else if (a === "itech") itechBuy(t.dataset.rid);
     else if (a === "patent") patentBuy(t.dataset.rid);
+    else if (a === "proj") projBuy();
     else if (a === "improve") improve(t.dataset.rid);
     else if (a === "mhire") memberHire(t.dataset.rid);
     else if (a === "mfire") memberFire(t.dataset.rid);
