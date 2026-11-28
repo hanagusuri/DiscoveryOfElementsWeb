@@ -31,6 +31,15 @@
   const US = I.uses || {};
   if (D.USES) Object.keys(D.USES).forEach((k) => { if (US[k]) D.USES[k] = US[k]; });
 
+  // 誤概念カード(MYTHS)・追体験の課題(REPLAYS): id ごとに、訳の入れ物を、同じ形で重ねる(文字列だけを置き換える)
+  const deep = (t, src) => {
+    if (typeof src === "string") return src;
+    if (Array.isArray(src)) { src.forEach((x, i) => { if (x !== undefined && x !== null) t[i] = typeof t[i] === "object" && t[i] ? deep(t[i], x) : deep(null, x); }); return t; }
+    if (src && typeof src === "object") { Object.keys(src).forEach((k) => { t[k] = typeof t[k] === "object" && t[k] ? deep(t[k], src[k]) : deep(null, src[k]); }); return t; }
+    return t;
+  };
+  [["MYTHS", I.myths], ["REPLAYS", I.replays]].forEach(([k, tr]) => { if (D[k] && tr) D[k].forEach((m) => { if (tr[m.id]) deep(m, tr[m.id]); }); });
+
   // 技術
   const TC = I.techs || {};
   D.TECHS.forEach((t) => { const x = TC[t.id]; if (x) { if (x[0]) t.name = x[0]; if (x[1]) t.desc = x[1]; } });

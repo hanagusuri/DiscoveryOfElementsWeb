@@ -9,7 +9,7 @@
   try { lang = localStorage.getItem(KEY); } catch (e) {}
   if (lang !== "ja" && lang !== "en") lang = /^ja/i.test((g.navigator && navigator.language) || "ja") ? "ja" : "en";
 
-  const I = { lang, en: {}, items: {}, recipes: {}, techs: {}, why: {}, uses: {}, elNames: {}, rev: new Map(), miss: new Set() }; // miss: 訳が無かった原文(開発用: コンソールで I18N.miss を見る)
+  const I = { lang, en: {}, items: {}, recipes: {}, techs: {}, why: {}, uses: {}, myths: {}, replays: {}, elNames: {}, rev: new Map(), miss: new Set() }; // miss: 訳が無かった原文(開発用: コンソールで I18N.miss を見る)
   // 辞書を追加する: I18N.add({ "日本語": "English", ... })
   I.add = (d) => { Object.assign(I.en, d); };
   I.set = (l) => { try { localStorage.setItem(KEY, l); } catch (e) {} location.reload(); };
