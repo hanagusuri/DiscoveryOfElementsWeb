@@ -80,7 +80,7 @@
     for (let e = 1; e <= 4; e++) { if (a[e - 1]) cur = a[e - 1]; ts[e] = cur; }
     const first = ts.findIndex((t, i) => i > 0 && t);
     if (!era || era < 1) era = 1;
-    const now = ts[Math.min(4, era)] || (first > 0 ? "この時代には、まだ産業での用途はほとんどない。(のちの時代に: " + ts[first] + ")" : base || null);
+    const now = ts[Math.min(4, era)] || (first > 0 ? (typeof $t === "function" ? $t("この時代には、まだ産業での用途はほとんどない。(のちの時代に: {0})", [ts[first]]) : "この時代には、まだ産業での用途はほとんどない。(のちの時代に: " + ts[first] + ")") : base || null);
     const past = [];
     for (let e = 1; e < Math.min(4, era); e++) if (a[e - 1] && ts[e] !== ts[e + 1] && ts[e]) past.push({ era: e, text: ts[e] });
     return now ? { now, past, first } : null;

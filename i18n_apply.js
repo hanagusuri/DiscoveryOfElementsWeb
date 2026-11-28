@@ -39,6 +39,8 @@
     return t;
   };
   [["MYTHS", I.myths], ["REPLAYS", I.replays], ["EPISODES", I.episodes]].forEach(([k, tr]) => { if (D[k] && tr) D[k].forEach((m) => { if (tr[m.id]) deep(m, tr[m.id]); }); });
+  // 時代別の用途(ERA_USES: アイテムid → [第1期, 第2期, 第3期, 第4期]の文)。ある期だけ訳したいときは、他を null にする
+  if (D.ERA_USES && I.eraUses) Object.keys(I.eraUses).forEach((k) => { if (D.ERA_USES[k]) deep(D.ERA_USES[k], I.eraUses[k]); });
   // 歴史の人物(PEOPLE): key(由来の名前との照合に使う日本語)は、そのまま。表示する項目だけを、key ごとに訳す
   if (D.PEOPLE && I.people) D.PEOPLE.forEach((m) => { if (I.people[m.key]) deep(m, I.people[m.key]); });
 
