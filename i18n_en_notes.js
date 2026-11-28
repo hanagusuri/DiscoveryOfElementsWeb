@@ -49,7 +49,7 @@
     "ブラウン": "Brown", "ペラン": "Perrin", "ミリカン": "Millikan", "ベルナール": "Bernard", "ブラッグ": "Bragg", "モーズリー": "Moseley", "ミラー": "Miller", "サンガー": "Sanger", "ワトソン": "Watson", "ドーマク": "Domagk", "ヤギー": "Yaghi", "バウェンディ": "Bawendi",
   };
   const keys = Object.keys(N).sort((a, b) => b.length - a.length);
-  const ORD = (n) => n + "th";
+  const ORD = (n) => { const k = +n, m = k % 100; return k + (m >= 11 && m <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[k % 10] || "th")); };
   I18N.note = function (s) {
     if (!s || I18N.lang !== "en") return s;
     let t = s, hit = [];
@@ -60,7 +60,7 @@
       .replace(/(\d+)世紀(初頭|後半|中盤)?/g, (m, a, w) => ({ 初頭: "early ", 後半: "late ", 中盤: "mid-" }[w] || "") + ORD(a) + " century")
       .replace(/(\d+)〜(\d+)年代/g, "$1s–$2s").replace(/(\d+)年代/g, "$1s").replace(/(\d+)年頃/g, "c. $1").replace(/(\d+)〜(\d+)年/g, "$1–$2")
       .replace(/(\d+)年発見、/g, "$1 discovered, ").replace(/(\d+)年(?=\s|\/|$|\u0001|、)/g, "$1").replace(/(\d+)年/g, "$1")
-      .replace(/(years ago|century)\s+(?=\u0001|\S)/g, "$1, ").replace(/(\d)\s+(?=\u0001|[A-Z])/g, "$1, ").replace(/\s*\/\s*/g, " / ").replace(/、/g, ", ");
+      .replace(/(years ago|century)\s+(?=\u0001|\S)/g, "$1, ").replace(/(\d)s?\s+(?=|[A-Z])/g, (m) => m.replace(/\s+$/, "") + ", ").replace(/\s*\/\s*/g, " / ").replace(/、/g, ", ");
     t = t.replace(/\u0001(\d+)\u0002/g, (m, i) => hit[+i]);
     return t.replace(/\s+/g, " ").replace(/\s+([,)])/g, "$1").trim();
   };

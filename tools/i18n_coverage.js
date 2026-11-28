@@ -16,6 +16,9 @@ for (const f of scripts) {
   try { vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ctx, { filename: f }); } catch (e) { console.error("load error", f, e.message); }
 }
 const D = vm.runInContext("DATA", ctx);
+// 由来(ITEM_ROWS の7番目)は、データを書き換えず、表示のときに I18N.note() で訳すので、訳したあとの文で数える
+const NOTE = vm.runInContext("I18N.note", ctx);
+D.ITEM_ROWS = D.ITEM_ROWS.map((r) => (r[6] ? Object.assign([...r], { 6: NOTE(r[6]) }) : r));
 const JA = /[ぁ-んァ-ヶ一-龠]/;
 const list = process.argv.indexOf("--list") >= 0 ? process.argv[process.argv.indexOf("--list") + 1] : null;
 const rows = [];
