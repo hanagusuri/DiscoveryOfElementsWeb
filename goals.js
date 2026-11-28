@@ -124,6 +124,9 @@
         `<p>${teaser(g) ? $t("用途: ") + teaser(g) : ""}</p>` +
         `<p class="how">${$t("「ヒント」ボタンは、この目標への道筋を、示すようになる。")}${plan ? "" : $t("(今は、道筋が見えない)")}</p></div>`;
     }
+    // 研究ノート(歴史の動機)
+    const mt = window.MOTIVE ? MOTIVE.html() : { html: "", count: 0 };
+    h += mt.html;
     // 依頼
     if (vo.length) {
       h += `<h4 class="sec">${$t("📜 依頼")}</h4>` + vo.map((o) => {
@@ -145,7 +148,7 @@
       }).join("");
     }
     if (!h) h = `<p class="lead">${$t("今は、見通せる目標がない。新しい素材や道具を、見つけよう。")}</p>`;
-    const sum = (s.goal ? "🎯 " : "") + $t("目標・依頼") + (vo.length ? ` <small>📜${vo.length}${claimable ? " ✅" + claimable : ""}</small>` : "") + (s.clues.length ? ` <small>🔍${s.clues.length}</small>` : "");
+    const sum = (s.goal ? "🎯 " : "") + $t("目標・依頼") + (vo.length ? ` <small>📜${vo.length}${claimable ? " ✅" + claimable : ""}</small>` : "") + (mt.count ? ` <small>🧭${mt.count}</small>` : "") + (s.clues.length ? ` <small>🔍${s.clues.length}</small>` : "");
     el.innerHTML = `<details class="gl" ${open ? "open" : ""}><summary>${sum}</summary>${h}</details>`;
     const d = el.querySelector("details");
     d.addEventListener("toggle", () => { open = d.open; });
