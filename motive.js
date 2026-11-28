@@ -198,6 +198,28 @@
     return L;
   }
 
+
+  // ---- 観察からの気づき ----
+  // 素材の観察(observe.js)で、ある結果を見ると、研究ノートの問いが「出やすく」なる(先頭に出る)。
+  // 行: [ノートの出力id, 観察した素材, 試験名, 結果の記号, 気づきの文(答えは書かない), 条件が揃っていなくても出すときの問い(省略可)]
+  // 問い(最後の要素)があると、前提の材料が揃っていなくても、観察しただけで、そのノートが現れる。
+  const LINKS = [
+    ["co2", "limestone", "acid", "fizz", "気体が逃げている。この気体は、ほかの物が出す気体と、同じだろうか?", "石灰石に酸をかけると、泡が出た。逃げていく気体には、どんな性質があるのだろう? 石灰を溶かした水に通したら?"],
+    ["co2", "charcoal", "fire", "burn", "燃えた炭は、軽い灰だけを残して消える。逃げた気体は、どこへ行ったのか?", "炭が燃えると、軽い灰しか残らない。逃げた気体にも、性質はあるだろうか? 石灰を溶かした水に通したら?"],
+    ["lime", "limestone", "fire", "change", "火に当てると、姿が変わった。重さも、変わっているのではないか?"],
+    ["hydrogen", "zinc", "acid", "fizz", "金属が、酸に溶けながら、気体を出している。この気体に、火を近づけたら?", "金属に酸をかけると、泡が出る。この泡の気体は、何者か? 火を近づけたら?"],
+    ["hydrogen", "iron", "acid", "fizz", "金属が、酸に溶けながら、気体を出している。この気体に、火を近づけたら?", "金属に酸をかけると、泡が出る。この泡の気体は、何者か? 火を近づけたら?"],
+    ["ammonia", "urine", "smell", "smell:pungent", "尿のにおいは、鼻を刺す。灰を溶かした水と混ぜたら、このにおいは強まるだろうか?", "尿を置いておくと、鼻を刺すにおいがする。そのにおいの正体は、何者だろう? 灰を溶かした水(灰汁)と混ぜたら?"],
+    ["sodium", "salt", "flame", "f:黄色", "食塩の炎は、鮮やかな黄色だった。この黄色い光は、塩の中の何かが出している。それを、取り出せないか?", "食塩を炎に入れると、黄色に染まる。この色の元を、塩から取り出せないか? 電気が使えるなら?"],
+    ["aqua_regia", "gold", "acid", "none", "金は、酸に、何の変化も示さなかった。それでも溶かす液体は、作れないか?", "金は、酸に何の変化も示さない。それでも溶かす液体が、あるはずだ。強い酸を、二つ合わせたら?"],
+    ["charcoal", "wood", "fire", "burn", "木は燃えるが、煙が多い。もっとよい燃料に、変えられないか?", "薪は煙が多く、火力も弱い。空気を絞って、じっくり焼いたら、強い燃料にならないか?"],
+    ["copper", "copper_ore", "look", "look:d", "鮮やかな緑の石。顔料にもなる。この石の中に、別のものが隠れていないか?", "緑の石は、顔料や飾りに使われてきた。窯や焚き火の中で、赤い金属の粒が混じることはないだろうか?"],
+    ["mercury", "cinnabar", "fire", "change", "辰砂は、火に当てると、姿を変える。何が出てくるのか?"],
+    ["lye", "ash", "water", "change", "灰を水に入れると、別のものに変わった。その水は、何かが違う。"],
+  ].filter((l) => items[l[0]] && items[l[1]]);
+  const obsOf = (l) => { const o = S().obs; return o && o[l[1]] && o[l[1]][l[2]]; };
+  const fired = (l) => has(l[1]) && obsOf(l) === l[3];
+
   // 発見したものの「背景」を、一度だけログに出す。既存のセーブは、いま持っているものを、黙って読み済みにする
   function sync() {
     const s = S();
@@ -213,9 +235,29 @@
   }
 
   // いま見える「問い」: 時代に届いていて、条件を満たし、まだ発見していないもの
+  // いま見える「問い」。観察で気づいたものは、前提が揃っていなくても現れ、先頭に並ぶ
   function active() {
-    const era = E.currentEra();
-    return MOTIVES.filter((m) => !has(m.id) && (items[m.id].era || 1) <= era && m.basis.every(has));
+    const era = E.currentEra(), L = [], rest = [];
+    MOTIVES.forEach((m) => {
+      if (has(m.id) || (items[m.id].era || 1) > era) return;
+      const ok = m.basis.every(has), ev = LINKS.filter((l) => l[0] === m.id && fired(l));
+      const use = ev.find((l) => l[5]) || ev[0];
+      if (ev.length && (ok || ev.some((l) => l[5]))) L.push(Object.assign({}, m, { ev: use, q: ok ? null : use[5] }));
+      else if (ok) rest.push(m);
+    });
+    return L.concat(rest);
+  }
+  // 観察した直後に、新しく気づきが生まれたら、一度だけ知らせる
+  function onObserve() {
+    const s = S(); s.linkSeen = s.linkSeen || {};
+    let n = 0;
+    LINKS.forEach((l) => {
+      const k = l.slice(0, 4).join("|");
+      if (s.linkSeen[k] || !fired(l) || has(l[0])) return;
+      s.linkSeen[k] = 1; n++;
+    });
+    if (n) { E.say("🧭 " + $t("観察から、研究ノートに、新しい問いが加わった。")); E.toast("🧭 " + $t("研究ノートに、新しい問い")); E.save(); E.render(); }
+    return n;
   }
   const esc = (t) => String(t);
 
@@ -226,7 +268,7 @@
     if (act.length) {
       h += `<h4 class="sec">${$t("🧭 研究ノート(歴史の問い)")}</h4>` + act.map((m) => {
         const goal = s.goal === m.id;
-        return `<div class="gl-row"><div class="e">🧭</div><div><p><b>${$t(m.who)}</b>: “${esc(m.args ? $t(m.motive, m.args) : $t(m.motive))}”</p><p class="how">${$t(KIND[m.kind])}${m.legend ? " ・ " + $t("伝承") : ""}</p></div><button class="${goal ? "on" : ""}" data-goal="${m.id}">${goal ? $t("目標中") : $t("目標にする")}</button></div>`;
+        return `<div class="gl-row"><div class="e">🧭</div><div><p><b>${$t(m.who)}</b>: “${esc(m.args ? $t(m.motive, m.args) : $t(m.q || m.motive))}”</p>${m.ev ? `<p class="obs-link">🔬 ${$t("観察から")}: ${items[m.ev[1]].emoji}${items[m.ev[1]].name} — ${window.OBSERVE ? OBSERVE.text(m.ev[2], m.ev[3], m.ev[1]) : ""} ${$t(m.ev[4])}</p>` : ""}<p class="how">${$t(KIND[m.kind])}${m.legend ? " ・ " + $t("伝承") : ""}</p></div><button class="${goal ? "on" : ""}" data-goal="${m.id}">${goal ? $t("目標中") : $t("目標にする")}</button></div>`;
       }).join("");
     }
     const done = (s.mot || []).filter((id) => byId[id] && has(id)).slice(-3).reverse();
@@ -239,5 +281,5 @@
     return { html: h, count: act.length };
   }
 
-  window.MOTIVE = { html, active, analogies, MOTIVES, FAMILIES, PAIRS };
+  window.MOTIVE = { html, active, analogies, onObserve, MOTIVES, FAMILIES, PAIRS, LINKS };
 })();

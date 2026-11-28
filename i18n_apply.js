@@ -25,6 +25,12 @@
   const RC = I.recipes || {};
   D.RECIPE_ROWS.forEach((r) => { const t = RC[keyOf(r[0])]; if (t) r[2] = t; if (typeof r[5] === "string") r[5] = I.tr(r[5]); });
 
+  // 「なぜ起こるのか」(WHY: レシピの鍵 → 文) / 用途(USES: アイテムid → 文)
+  const WH = I.why || {};
+  if (D.WHY) Object.keys(D.WHY).forEach((k) => { if (WH[k]) D.WHY[k] = WH[k]; });
+  const US = I.uses || {};
+  if (D.USES) Object.keys(D.USES).forEach((k) => { if (US[k]) D.USES[k] = US[k]; });
+
   // 技術
   const TC = I.techs || {};
   D.TECHS.forEach((t) => { const x = TC[t.id]; if (x) { if (x[0]) t.name = x[0]; if (x[1]) t.desc = x[1]; } });

@@ -200,6 +200,7 @@
     s.obsN = (s.obsN || 0) + 1;
     E.save(); render(id);
     const tip = $("obsTip"); if (tip) tip.remove();
+    if (window.MOTIVE && MOTIVE.onObserve) MOTIVE.onObserve(); // 観察から、研究ノートに気づきが生まれるか
   }, true);
 
   // ---- 長押しで、観察カードを開く(タップは、これまでどおり台に置く) ----
