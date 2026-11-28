@@ -85,7 +85,7 @@
     });
   }
   function settle() {
-    const s = st(), rep = { month: month(), lines: [], rev: 0, cost: 0, up: 0, sal: 0, event: "", events: [], pt: 0, dis: 0, insPaid: 0, prem: 0, stk: 0, rsvUse: 0, rsvDep: 0 };
+    const s = st(), rep = { month: month(), lines: [], rev: 0, cost: 0, up: 0, sal: 0, event: "", events: [], pt: 0, dis: 0, insPaid: 0, prem: 0, stk: 0, tax: 0, rsvUse: 0, rsvDep: 0 };
     // 相場の揺れ(ショックは徐々に収まる)
     Object.keys(s.shock).forEach((k) => { s.shock[k] *= 0.6; if (Math.abs(s.shock[k]) < 0.02) delete s.shock[k]; });
     const secs = Object.keys(D.SECTORS);
@@ -119,7 +119,9 @@
     rep.stk = D.STOCK[s.stock].up;
     rep.roy = 0; Object.keys(s.patents).forEach((id) => { const r_ = D.ECON.royalty(id, c); rep.roy += r_; rep.lines.push({ id, note: $t("特許のライセンス収入"), profit: r_ }); });
     rep.rev += rep.roy; rep.pt += lab().ptm;
-    const net = rep.rev - rep.cost - rep.up - rep.sal - rep.ovh - rep.dis - rep.prem - rep.stk;
+    const pre = rep.rev - rep.cost - rep.up - rep.sal - rep.ovh - rep.dis - rep.prem - rep.stk;
+    rep.tax = D.ECON.tax ? D.ECON.tax(pre) : 0; // 法人税(累進)
+    const net = pre - rep.tax;
     rep.net = net;
     if (!easy()) {
       let g = net;
@@ -139,7 +141,7 @@
     s.earned += Math.max(0, rep.rev);
     if (rep.pt) S().pt += rep.pt;
     s.report = rep; s.hist = [net, ...s.hist].slice(0, 12);
-    E.say($t(`📅 月次決算: 収入 {0}G / 支出 {1}G → {2}{3}G{4}{5}{6}`, [fmt(rep.rev), fmt(rep.cost + rep.up + rep.sal + rep.ovh + rep.dis + rep.prem + rep.stk), net >= 0 ? "+" : "", fmt(net), rep.pt ? $t(` / 研究 +{0}pt`, [rep.pt]) : "", rep.event ? " / " + rep.event : "", rep.events.length ? " / " + rep.events.join(" / ") : ""]));
+    E.say($t(`📅 月次決算: 収入 {0}G / 支出 {1}G → {2}{3}G{4}{5}{6}`, [fmt(rep.rev), fmt(rep.cost + rep.up + rep.sal + rep.ovh + rep.dis + rep.prem + rep.stk + rep.tax), net >= 0 ? "+" : "", fmt(net), rep.pt ? $t(` / 研究 +{0}pt`, [rep.pt]) : "", rep.event ? " / " + rep.event : "", rep.events.length ? " / " + rep.events.join(" / ") : ""]));
   }
   function advance(days) {
     const s = st(), before = month();
@@ -212,7 +214,7 @@
       $t(`<button data-ind="wait" data-d="7">1週間待つ</button><button data-ind="wait" data-d="30">1か月待つ</button><button data-ind="wait" data-d="360">1年待つ</button></div>`);
     h += $t(`<p class="lead">実験は1回ごとに1日かかります。月が変わるたびに、工場の生産と販売、人件費の支払いなどが決算されます。新しい物質を初めて発見すると、試料の売却や特許で謝礼が入ります。</p>`);
     if (rep) {
-      h += $t(`<div class="why"><b>📅 前月の決算</b><p>収入 {0}G{1} ／ 原料費 {2}G ／ 維持費 {3}G ／ 人件費 {4}G ／ 管理費 {5}G{6}{7}{8} ⇒ <b>{9}{10}G</b>{11}</p>`, [fmt(rep.rev), rep.roy ? $t(`(うち特許 {0}G)`, [fmt(rep.roy)]) : "", fmt(rep.cost), fmt(rep.up), fmt(rep.sal), fmt(rep.ovh || 0), rep.dis ? $t(` ／ 災害・事故 {0}G`, [fmt(rep.dis)]) : "", rep.prem ? $t(` ／ 保険料 {0}G`, [fmt(rep.prem)]) : "", rep.stk ? $t(` ／ 保管費 {0}G`, [fmt(rep.stk)]) : "", rep.net >= 0 ? "+" : "", fmt(rep.net), rep.pt ? $t(` ／ 研究 +{0}pt`, [rep.pt]) : ""]) +
+      h += $t(`<div class="why"><b>📅 前月の決算</b><p>収入 {0}G{1} ／ 原料費 {2}G ／ 維持費 {3}G ／ 人件費 {4}G ／ 管理費 {5}G{6}{7}{8} ⇒ <b>{9}{10}G</b>{11}</p>`, [fmt(rep.rev), rep.roy ? $t(`(うち特許 {0}G)`, [fmt(rep.roy)]) : "", fmt(rep.cost), fmt(rep.up), fmt(rep.sal), fmt(rep.ovh || 0), rep.dis ? $t(` ／ 災害・事故 {0}G`, [fmt(rep.dis)]) : "", rep.prem ? $t(` ／ 保険料 {0}G`, [fmt(rep.prem)]) : "", (rep.stk ? $t(` ／ 保管費 {0}G`, [fmt(rep.stk)]) : "") + (rep.tax ? $t(` ／ 法人税 {0}G`, [fmt(rep.tax)]) : ""), rep.net >= 0 ? "+" : "", fmt(rep.net), rep.pt ? $t(` ／ 研究 +{0}pt`, [rep.pt]) : ""]) +
         (rep.event ? `<p>📰 ${rep.event}</p>` : "") + ((rep.events || []).map((t) => `<p>📰 ${t}</p>`).join("")) +
         (rep.lines.length ? `<ul>${rep.lines.map((l) => `<li>${items[l.id].emoji}${nm(l.id)}: ${l.note} (${l.profit >= 0 ? "+" : ""}${fmt(l.profit)}G)</li>`).join("")}</ul>` : "") + `</div>`;
     }
@@ -349,6 +351,17 @@
   // ---- 資金で技術(調達)を実行 ----
   const techGold = (t) => t.cost * 25;
   const reward = (g) => { if (!easy()) st().gold += g; st().earned += g; }; // 依頼の報酬
-  window.IND = { reward, day: () => st().day, plan, unitCost, buildCost, price, lack, advance, onDiscover, render, easy, canPay, pay, techGold, goldText, date: dateText };
+  // 時代の移行の助成金(ノーマルのみ・各時代で1度だけ): 資金が少ないまま、新しい時代に入ったとき、最初の手頃な工場を建てられる額まで、補う
+  function onEra(era) {
+    if (easy()) return;
+    const s = st(), floor = (D.ERA_AID || [])[era] || 0; if (!floor) return;
+    s.aid = s.aid || {}; if (s.aid[era]) return;
+    s.aid[era] = 1;
+    if (s.gold >= floor) return;
+    const g = Math.round(floor - s.gold); s.gold += g; s.earned += g;
+    if (window.JOURNAL) JOURNAL.add(S(), { t: "industry", text: $t("産業振興の助成金を受けた: ") + fmt(g) + "G" });
+    E.say($t(`🏛️ 産業振興の助成金: +{0}G(第{1}期への移行を、国が後押しした)`, [fmt(g), era])); E.toast("🏛️ +" + fmt(g) + "G"); E.save();
+  }
+  window.IND = { onEra, reward, day: () => st().day, plan, unitCost, buildCost, price, lack, advance, onDiscover, render, easy, canPay, pay, techGold, goldText, date: dateText };
   render();
 })();

@@ -86,7 +86,16 @@
     return { units: sold, sold, out, rev, cost, up, profit: rev - cost - up, yf, yi };
   };
   // 事業が大きくなるほど、管理・物流・競争のコスト(管理費)が、増えていく
-  E.overhead = (n, ctx) => Math.round((n <= 3 ? 0 : 20 * Math.pow(n - 3, 1.6)) * (1 - (ctx ? dflt(ctx).ovh : 0)));
+  const OVH = () => _D.OVH || { coef: 20, exp: 1.6 };
+  // 管理費: 4か所目から増え、さらに、工場が多い(tail.n 以上)と、急に重くなる(大きな事業ほど、管理・物流・競争の費用が、かさむ)
+  E.overhead = (n, ctx) => { const O = OVH(); let o = n <= 3 ? 0 : O.coef * Math.pow(n - 3, O.exp); if (O.tail && n > O.tail.n) o += O.tail.coef * Math.pow(n - O.tail.n, O.tail.exp); return Math.round(o * (1 - (ctx ? dflt(ctx).ovh : 0))); };
+  // 法人税(累進): 月の利益のうち、段ごとの税率で、課税する。資金が余りすぎるのを、構造的に抑える。段の定義は _D.TAX = [[上限(G/月), 税率], ...]
+  E.tax = function (profit) {
+    const T = _D.TAX; if (!T || profit <= 0) return 0;
+    let tax = 0, prev = 0;
+    for (const [lim, r] of T) { const up = Math.min(profit, lim); if (up > prev) tax += (up - prev) * r; prev = lim; if (profit <= lim) break; }
+    return Math.round(tax);
+  };
   // ---- バランス検証: 資金100Gから、投資回収の早い工場から順に建てるプレイヤー ----
   E.available = function (era) { // その時代に、作れる品目(材料・設備の時代が合うもの)
     return _D.ITEM_ROWS.map((r) => r[0]).filter((id) => {
@@ -117,7 +126,7 @@
       Object.entries(built).forEach(([id, lv]) => { net += E.plan(id, lv, ctx).profit; });
       Object.keys(patents).forEach((id) => { roy += E.royalty(id, ctx); });
       const sal = MS().reduce((s_, m) => s_ + m.salary, 0);
-      net += roy - opts.staffCost - sal - E.overhead(Object.keys(built).length, ctx); gold += net;
+      net += roy - opts.staffCost - sal - E.overhead(Object.keys(built).length, ctx); net -= E.tax(net); gold += net;
       pt += opts.ptRate + (opts.research ? _D.LAB_LV[lab].ptm : 0) + mf("ptm");
       for (let k = 0; k < opts.disc && di < order.length; k++) gold += Math.round(_D.marketOf(order[di++]).price * (1 + mf("disc")));
       if (opts.research) {

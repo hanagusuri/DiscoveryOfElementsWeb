@@ -860,7 +860,7 @@
 
   function checkEra() {
     const era = currentEra();
-    if (era > S.maxEra) { S.maxEra = era; if (window.JOURNAL) JOURNAL.add(S, { t: "era", eraNo: era, name: ERAS[era].name }); save(); return era; }
+    if (era > S.maxEra) { S.maxEra = era; if (window.JOURNAL) JOURNAL.add(S, { t: "era", eraNo: era, name: ERAS[era].name }); if (window.IND && IND.onEra) IND.onEra(era); save(); return era; }
     return 0;
   }
 
